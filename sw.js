@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qingzhang-pwa-v4';
+const CACHE_NAME = 'qingzhang-pwa-v7';
 const ASSETS = [
   './',
   './index.html',
