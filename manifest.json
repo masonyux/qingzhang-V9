@@ -1,0 +1,19 @@
+{
+  "name": "qingzhang · 债务梳理与提醒",
+  "short_name": "qingzhang",
+  "description": "面向 iPhone 的个人信用卡、分期贷款、先息后本与每日收支管理工具（纯本地存储）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

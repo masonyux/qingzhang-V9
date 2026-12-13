@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="qingzhang" />
+<meta name="theme-color" content="#000000" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<title>qingzhang · 债务梳理与提醒</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #000000;
+    --surface: #161618;
+    --surface-el: #1E1E22;
+    --modal-bg: #141210;
+    --modal-card: #201D19;
+    --input-well: #12100E;
+    --amber: #E5A952;
+    --amber-bright: #F2C374;
+    --amber-ink: #1A140B;
+    --emerald: #10B981;
+    --emerald-soft: #34D399;
+    --danger: #F87171;
+    --dark-red: #7F1D1D;
+    --dark-red-card: #6E1B20;
+    --text-1: #F8FAFC;
+    --text-2: #9CA3AF;
+    --text-3: #6B7280;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-warm: rgba(229, 169, 82, 0.26);
+    --glass-bg: rgba(24, 22, 20, 0.82);
+    --cell-empty: rgba(255, 255, 255, 0.03);
+    --stage-bg: radial-gradient(circle at 50% 0%, #1c1813 0%, #09090b 55%, #030304 100%);
+  }
+
+  [data-theme="light"] {
+    --bg: #F4F5F7;
+    --surface: #FFFFFF;
+    --surface-el: #F1F5F9;
+    --modal-bg: #F8FAFC;
+    --modal-card: #FFFFFF;
+    --input-well: #F1F5F9;
+    --amber: #B87B28;
+    --amber-bright: #D4963D;
+    --amber-ink: #FFFFFF;
+    --emerald: #059669;
+    --emerald-soft: #059669;
+    --danger: #DC2626;
+    --dark-red: #881D24;
+    --dark-red-card: #7F1D1D;
+    --text-1: #0F172A;
+    --text-2: #475569;
+    --text-3: #94A3B8;
+    --border: rgba(15, 23, 42, 0.08);
+    --border-warm: rgba(184, 123, 40, 0.28);
+    --glass-bg: rgba(255, 255, 255, 0.88);
+    --cell-empty: rgba(15, 23, 42, 0.035);
+    --stage-bg: radial-gradient(circle at 50% 0%, #e9eef5 0%, #dbe2ec 100%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+    background: var(--stage-bg);
+    color: var(--text-1);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+    gap: 32px;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+
+  .stage-aside { max-width: 320px; display: flex; flex-direction: column; gap: 13px; }
+  .stage-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border-radius: 999px; background: rgba(127, 29, 29, 0.28);
+    border: 1px solid rgba(248, 113, 113, 0.35); color: #FCA5A5;
+    font-size: 12px; font-weight: 600; width: fit-content;
+  }
+  .stage-aside h1 { font-size: 22px; line-height: 1.3; }
+  .stage-aside p { font-size: 13px; line-height: 1.55; color: var(--text-2); }
+  .stage-tips {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 13px; font-size: 12px; color: var(--text-2); line-height: 1.7;
+  }
+  @media (max-width: 860px) { .stage-aside { display: none; } body { padding: 0; background: var(--bg); } }
+
+  /* iPhone 16 Pro Frame */
+  .iphone-frame {
+    width: 393px; height: 852px; max-height: 95vh;
+    background: var(--bg); border-radius: 52px; border: 8px solid #262523;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 32px 80px rgba(0,0,0,0.68);
+    position: relative; overflow: hidden; display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  @media (max-width: 860px) {
+    .iphone-frame { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; border: none; box-shadow: none; }
+    .status-bar { display: none; }
+    .top-utility-bar { padding-top: calc(10px + env(safe-area-inset-top)); }
+    .floating-nav-wrap { bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .screen-scroll { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
+  }
+
+  .status-bar {
+    height: 50px; padding: 13px 26px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; font-weight: 600; color: var(--text-1); background: var(--bg);
+    position: relative; z-index: 20; flex-shrink: 0;
+  }
+  .dynamic-island {
+    position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
+    width: 118px; height: 32px; background: #000; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .status-icons { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+
+  .top-utility-bar {
+    padding: 4px 16px 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg); flex-shrink: 0; z-index: 15;
+  }
+  .top-right-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: auto; }
+  .icon-circle-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-1);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+
+  .screen-scroll { flex: 1; overflow-y: auto; padding: 4px 16px 112px; scrollbar-width: none; }
+  .screen-scroll::-webkit-scrollbar { display: none; }
+
+  /* Expanded Dark-Red 3-Day Repayment Reminder Banner (No collapse!) */
+  .dark-red-reminder-card {
+    background: var(--dark-red-card);
+    border-radius: 20px;
+    padding: 13px 14px;
+    margin-bottom: 13px;
+    color: #FFFFFF;
+  }
+  .dark-red-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.92);
+    margin-bottom: 9px;
+  }
+  .dark-red-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border-radius: 11px;
+    background: rgba(0, 0, 0, 0.22);
+    margin-bottom: 6px;
+    cursor: pointer;
+  }
+  .dark-red-row:last-child { margin-bottom: 0; }
+  .dark-red-when {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); color: #FFFFFF; flex-shrink: 0;
+  }
+
+  .bento-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 15px; margin-bottom: 13px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .bento-card.warm { border-color: var(--border-warm); }
+
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .morandi-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; color: #FFFFFF; white-space: nowrap;
+  }
+
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .card-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+  .hero-amount { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .sub-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .sub-tile { background: var(--surface-el); border-radius: 13px; padding: 9px 10px; }
+  .sub-tile-lbl { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--text-2); margin-bottom: 3px; }
+  .sub-tile-val { font-size: 14px; font-weight: 700; }
+
+  .bento-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 13px; }
+  .bento-2col .bento-card { margin-bottom: 0; padding: 13px; }
+  .mini-row { display: flex; justify-content: space-between; font-size: 11px; margin-top: 5px; }
+
+  .pill-btn {
+    border: none; border-radius: 999px; padding: 5px 10px;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .pill-btn.amber-soft { background: rgba(229,169,82,0.16); color: var(--amber); }
+  .pill-btn.amber-solid { background: var(--amber); color: var(--amber-ink); }
+  .pill-btn.emerald-soft { background: rgba(16,185,129,0.16); color: var(--emerald-soft); }
+  .pill-btn.danger-soft { background: rgba(248,113,113,0.16); color: var(--danger); }
+
+  .card-swatch-row {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border);
+  }
+  .swatch-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.22); cursor: pointer;
+  }
+  .swatch-dot.active { border-color: var(--amber); transform: scale(1.18); }
+  .palette-toggle-btn {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.06);
+    color: var(--text-2); font-size: 11px;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+
+  /* Calendars: Dark Red Today Fill, NO Border Stroke */
+  .cal-nav { display: flex; align-items: center; gap: 8px; }
+  .cal-arrow {
+    width: 26px; height: 26px; border-radius: 50%; border: none;
+    background: var(--surface-el); color: var(--text-2); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0 6px; text-align: center; font-size: 11px; color: var(--text-3); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal-cell {
+    min-height: 54px; border-radius: 10px; padding: 4px 2px;
+    background: var(--cell-empty); border: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px;
+    cursor: pointer; overflow: hidden; position: relative;
+  }
+  .cal-cell.filled { color: #FFFFFF; }
+  /* 当天提醒用暗红色填充，无描边 */
+  .cal-cell.today-dark-red {
+    background: var(--dark-red) !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  /* 选中态仅用底部小圆点指示，无彩色描边 */
+  .cal-cell.selected::after {
+    content: "";
+    width: 4px; height: 4px; border-radius: 50%;
+    background: #FFFFFF;
+    position: absolute; bottom: 3px;
+    opacity: 0.9;
+  }
+  .cal-cell.today:not(.filled) .cal-day { color: var(--amber); font-weight: 700; }
+  .cal-day { font-size: 11px; font-weight: 600; color: var(--text-2); line-height: 1.1; }
+  .cal-cell.filled .cal-day { color: rgba(255,255,255,0.95); font-weight: 700; }
+  .cal-bank-txt {
+    font-size: 9.5px; font-weight: 700; color: #FFFFFF; line-height: 1.15;
+    text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .cal-cell.all-paid { opacity: 0.42; }
+  .cal-drawer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .cal-drawer-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--surface-el); border-radius: 12px; padding: 10px; margin-top: 8px;
+  }
+
+  /* MOZE-Style Category Grid inside "+" Daily Ledger */
+  .moze-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    margin: 10px 0 12px;
+  }
+  .moze-cat-btn {
+    border: 1px solid var(--border);
+    background: var(--input-well);
+    border-radius: 12px;
+    padding: 8px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; color: var(--text-2);
+    font-size: 10px; font-weight: 600;
+  }
+  .moze-cat-btn .moze-ico {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #FFFFFF;
+  }
+  .moze-cat-btn.active {
+    border-color: var(--amber);
+    background: rgba(229,169,82,0.14);
+    color: var(--text-1);
+  }
+  .cat-stat-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border-radius: 999px;
+    background: var(--surface-el); font-size: 11px; color: var(--text-2);
+  }
+
+  /* Charts */
+  .chart-bars { display: grid; gap: 10px; align-items: end; height: 120px; padding-top: 8px; margin-top: 6px; }
+  .chart-col { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+  .chart-pair { display: flex; align-items: flex-end; gap: 4px; height: 88px; }
+  .bar-in { width: 12px; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, #34D399, #059669); }
+  .bar-out { width: 12px; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, #FBBF24, #E5A952); }
+  .chart-lbl { font-size: 10.5px; color: var(--text-2); font-weight: 600; }
+
+  .seg-bar {
+    display: flex; gap: 4px; padding: 4px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; margin-bottom: 13px;
+  }
+  .seg-btn {
+    flex: 1; height: 32px; border: none; border-radius: 999px;
+    background: transparent; color: var(--text-2);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--amber); color: var(--amber-ink); font-weight: 700; }
+
+  .maturity-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 11px; border-radius: 12px;
+    background: rgba(229, 169, 82, 0.16); border: 1px solid rgba(229, 169, 82, 0.35);
+    margin-bottom: 10px; font-size: 12px; font-weight: 700; color: var(--amber);
+  }
+  .maturity-banner.urgent { background: rgba(127, 29, 29, 0.45); border-color: rgba(248, 113, 113, 0.35); color: #FCA5A5; }
+  .info-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border);
+  }
+  .info-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .info-cell-lbl { font-size: 10px; color: var(--text-3); margin-bottom: 2px; }
+  .info-cell-val { font-size: 12.5px; font-weight: 700; color: var(--text-1); }
+
+  .progress-track { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 9px 0 8px; }
+  .progress-fill { height: 100%; border-radius: 999px; }
+
+  .floating-nav-wrap {
+    position: absolute; left: 16px; right: 16px; bottom: 16px;
+    display: flex; align-items: center; gap: 12px; z-index: 30;
+  }
+  .glass-capsule {
+    flex: 1; display: flex; gap: 4px; padding: 5px 6px; border-radius: 999px;
+    background: var(--glass-bg); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--border); box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+  }
+  .nav-tab {
+    flex: 1; height: 48px; border: none; border-radius: 999px;
+    background: transparent; color: var(--text-2);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 10.5px; font-weight: 600; cursor: pointer;
+  }
+  .nav-tab.active { background: rgba(229,169,82,0.16); color: var(--amber); }
+  .fab-add {
+    width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22);
+    background: linear-gradient(135deg, var(--amber-bright), var(--amber));
+    color: var(--amber-ink); font-size: 26px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 24px rgba(229,169,82,0.35); cursor: pointer; flex-shrink: 0;
+  }
+
+  .sheet-backdrop {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.62); z-index: 50;
+    display: none; flex-direction: column; justify-content: flex-end;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet-panel {
+    background: var(--modal-bg); border-top-left-radius: 28px; border-top-right-radius: 28px;
+    border-top: 1px solid var(--border); max-height: 92%; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sheet-head { padding: 15px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+  .sheet-body { padding: 14px 16px 24px; overflow-y: auto; scrollbar-width: none; }
+  .sheet-body::-webkit-scrollbar { display: none; }
+  .form-section { background: var(--modal-card); border: 1px solid var(--border); border-radius: 18px; padding: 13px; margin-bottom: 12px; }
+  .form-sec-title { font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .form-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .form-row:last-child { margin-bottom: 0; }
+  .form-row label { font-size: 13px; color: var(--text-1); }
+  .form-input {
+    width: 158px; background: var(--input-well); color: var(--text-1);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 10px; font-size: 13px; font-weight: 600; text-align: right; outline: none;
+  }
+  .bank-picker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .bank-pick-btn {
+    height: 33px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--input-well); color: var(--text-1); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .day-picker-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
+  .day-pick-cell {
+    height: 30px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--input-well); color: var(--text-2); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .day-pick-cell.selected { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); font-weight: 700; }
+  .cta-full {
+    width: 100%; height: 48px; border-radius: 999px; border: none;
+    background: var(--amber); color: var(--amber-ink); font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .settings-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .settings-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<aside class="stage-aside">
+  <span class="stage-badge">V4 暗红展开提醒 · MOZE 记账分类</span>
+  <h1>债务梳理与提醒 · 交互演示</h1>
+  <p>已将总览顶部 3 天内待还改为暗红色底全展开提醒（不折叠），双日历更名为「还款日历 / 信用卡日历」并采用无描边暗红当日提醒，底部「+」记账接入 MOZE 固定收支分类与分类统计。</p>
+  <div class="stage-tips">
+    <strong>本轮更新核对：</strong><br/>
+    1. 总览最顶部：<strong>暗红色底卡片</strong>直接展开列出未来 3 天内全部待还（不折叠）<br/>
+    2. <strong>还款日历</strong>：更名，13日当日还款采用<strong>暗红色填充、无描边</strong><br/>
+    3. <strong>信用卡日历</strong>：更名，13日当日出账同样采用<strong>暗红色填充、无描边</strong><br/>
+    4. 右下角 <strong>+ 号记账</strong>：参考 <strong>MOZE</strong> 提供固定支出/收入分类图标网格、支持「每月固定收支」标记，并自动汇总到月度收支分类统计
+  </div>
+</aside>
+
+<main class="iphone-frame">
+  <div class="status-bar">
+    <span class="num">21:57</span>
+    <div class="dynamic-island"></div>
+    <div class="status-icons">
+      <span>5G</span>
+      <svg width="22" height="11" viewBox="0 0 24 12" fill="none"><rect x="1" y="1" width="19" height="10" rx="2.5" stroke="currentColor" stroke-width="1.4"/><rect x="3" y="3" width="14" height="6" rx="1" fill="currentColor"/><rect x="21" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="top-utility-bar" id="topUtilityBar"></div>
+  <div class="screen-scroll" id="screenScroll"></div>
+
+  <div class="floating-nav-wrap">
+    <nav class="glass-capsule" id="bottomNav">
+      <button class="nav-tab active" data-tab="overview">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+        <span>总览</span>
+      </button>
+      <button class="nav-tab" data-tab="credit">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+        <span>信用卡</span>
+      </button>
+      <button class="nav-tab" data-tab="loans">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span>贷款</span>
+      </button>
+    </nav>
+    <button class="fab-add" id="fabDaily" title="每日收支记账 (MOZE分类)">+</button>
+  </div>
+
+  <div class="sheet-backdrop" id="settingsSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head"><strong>设置</strong><button class="pill-btn amber-soft" onclick="closeModal('settingsSheet')">完成</button></div>
+      <div class="sheet-body" id="settingsSheetBody"></div>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="dailySheet">
+    <div class="sheet-panel">
+      <div class="sheet-head"><strong>每日收支记账</strong><button class="pill-btn amber-soft" onclick="closeModal('dailySheet')">关闭</button></div>
+      <div class="sheet-body" id="dailySheetBody"></div>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="calcSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head"><strong>提前还款计算器</strong><button class="pill-btn amber-soft" onclick="closeModal('calcSheet')">返回</button></div>
+      <div class="sheet-body" id="calcSheetBody"></div>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="addDebtSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head"><strong id="addDebtTitle">新增记录</strong><button class="pill-btn amber-soft" onclick="closeModal('addDebtSheet')">关闭</button></div>
+      <div class="sheet-body" id="addDebtBody"></div>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="cashSheet">
+    <div class="sheet-panel">
+      <div class="sheet-head"><strong>调整剩余现金</strong><button class="pill-btn amber-soft" onclick="closeModal('cashSheet')">关闭</button></div>
+      <div class="sheet-body">
+        <div class="form-section">
+          <div class="form-sec-title">当前可用剩余现金（人民币）</div>
+          <div class="form-row"><label>金额 (¥)</label><input id="cashInput" class="form-input num" type="number" /></div>
+        </div>
+        <button class="cta-full" onclick="saveCash()">保存剩余现金</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const INSTITUTIONS = [
+  { id: 'cmb', name: '招商银行', tag: '招行', color: '#A6525B' },
+  { id: 'bocom', name: '交通银行', tag: '交行', color: '#4E6E8E' },
+  { id: 'ccb', name: '建设银行', tag: '建行', color: '#4A7596' },
+  { id: 'abc', name: '农业银行', tag: '农行', color: '#4E7D70' },
+  { id: 'cgb', name: '广发银行', tag: '广行', color: '#AD5E59' },
+  { id: 'ceb', name: '光大银行', tag: '光大', color: '#7E638E' },
+  { id: 'pab', name: '平安银行', tag: '平安', color: '#B8734B' },
+  { id: 'hsb', name: '徽商银行', tag: '徽商', color: '#9C5352' },
+  { id: 'nfb', name: '南银法巴', tag: '法巴', color: '#49807B' },
+  { id: 'xwbank', name: '四川新网', tag: '新网', color: '#4D7D8C' },
+  { id: 'hzbank', name: '杭州银行', tag: '杭州', color: '#5B6D96' },
+  { id: 'cmbc', name: '民生银行', tag: '民生', color: '#53826B' },
+  { id: 'douyin', name: '抖音放心借', tag: '放心借', color: '#566573' },
+  { id: 'jdbaitiao', name: '京东白条', tag: '白条', color: '#B05D5A' },
+  { id: 'mucfc', name: '招联好期贷', tag: '好期贷', color: '#58789C' },
+];
+const instMap = Object.fromEntries(INSTITUTIONS.map(i => [i.id, i]));
+
+// 参考 MOZE 固定收支类型选项
+const MOZE_EXPENSE_CATS = [
+  { id: 'food', name: '餐饮美食', short: '餐', color: '#B8734B' },
+  { id: 'transport', name: '交通出行', short: '行', color: '#4E6E8E' },
+  { id: 'home', name: '房租水电', short: '居', color: '#5B6D96' },
+  { id: 'shopping', name: '购物消费', short: '购', color: '#A6525B' },
+  { id: 'daily', name: '居家日用', short: '用', color: '#4E7D70' },
+  { id: 'telecom', name: '通讯网费', short: '讯', color: '#4D7D8C' },
+  { id: 'health', name: '医疗健康', short: '医', color: '#53826B' },
+  { id: 'social', name: '人情社交', short: '礼', color: '#9C5352' },
+  { id: 'fun', name: '娱乐休闲', short: '乐', color: '#7E638E' },
+  { id: 'repay', name: '还款利息', short: '还', color: '#7F1D1D' },
+];
+
+const MOZE_INCOME_CATS = [
+  { id: 'salary', name: '工资薪金', short: '薪', color: '#4E7D70' },
+  { id: 'bonus', name: '奖金津贴', short: '奖', color: '#B8734B' },
+  { id: 'side', name: '副业兼职', short: '副', color: '#4A7596' },
+  { id: 'invest', name: '投资理财', short: '理', color: '#7E638E' },
+  { id: 'gift', name: '红包转账', short: '红', color: '#A6525B' },
+  { id: 'refund', name: '报销退款', short: '退', color: '#49807B' },
+  { id: 'other_in', name: '其他收入', short: '他', color: '#566573' },
+];
+
+const CARD_BG_PRESETS = [
+  { id: 'default', name: '默认炭黑', darkBg: '#161618', darkBorder: 'rgba(255,255,255,0.08)', lightBg: '#FFFFFF', lightBorder: 'rgba(15,23,42,0.08)', dot: '#27272A' },
+  { id: 'amber', name: '暖琥珀棕', darkBg: '#221C14', darkBorder: 'rgba(229,169,82,0.30)', lightBg: '#FDF8EE', lightBorder: 'rgba(184,123,40,0.28)', dot: '#8C6230' },
+  { id: 'navy', name: '深海雾蓝', darkBg: '#151E2B', darkBorder: 'rgba(96,165,250,0.26)', lightBg: '#F0F6FC', lightBorder: 'rgba(78,110,142,0.25)', dot: '#3B5978' },
+  { id: 'jade', name: '墨玉森绿', darkBg: '#14221E', darkBorder: 'rgba(52,211,153,0.25)', lightBg: '#EFF8F5', lightBorder: 'rgba(78,125,112,0.25)', dot: '#3A6B5E' },
+  { id: 'rose', name: '莫兰迪绛红', darkBg: '#261719', darkBorder: 'rgba(244,106,126,0.28)', lightBg: '#FDF2F3', lightBorder: 'rgba(166,82,91,0.25)', dot: '#8E444C' },
+  { id: 'plum', name: '烟熏香芋', darkBg: '#211928', darkBorder: 'rgba(192,132,252,0.26)', lightBg: '#F6F2FA', lightBorder: 'rgba(126,99,142,0.25)', dot: '#6D527C' },
+];
+const bgPresetMap = Object.fromEntries(CARD_BG_PRESETS.map(p => [p.id, p]));
+
+const fmt = (v) => '¥' + Math.round(v).toLocaleString('zh-CN');
+const fmtCompact = (v) => Math.abs(v) >= 10000 ? `¥${(v/10000).toFixed(2)}万` : fmt(v);
+function morandiPill(instId, full = false) {
+  const i = instMap[instId] || INSTITUTIONS[0];
+  return `<span class="morandi-pill" style="background:${i.color}">${full ? i.name : i.tag}</span>`;
+}
+function cardBgInlineStyle(presetId) {
+  const p = bgPresetMap[presetId] || CARD_BG_PRESETS[0];
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  return `background:${isLight ? p.lightBg : p.darkBg};border-color:${isLight ? p.lightBorder : p.darkBorder};`;
+}
+
+const STORAGE_KEY = 'qingfan_debt_pwa_v4';
+const NOW = new Date();
+const CURRENT_YEAR = NOW.getFullYear();
+const CURRENT_MONTH = NOW.getMonth() + 1;
+const CURRENT_DAY = NOW.getDate();
+
+const state = {
+  tab: 'overview',
+  loanSubTab: '分期贷款',
+  chartPeriod: 'quarter',
+  colorScheme: 'dark',
+  language: '简体中文',
+  widgetCountdown: true,
+  widgetMonthly: true,
+  remainingCash: 42800,
+  todayDay: CURRENT_DAY,
+  repayYear: CURRENT_YEAR, repayMonth: CURRENT_MONTH, repaySelectedDay: CURRENT_DAY,
+  stmtYear: CURRENT_YEAR, stmtMonth: CURRENT_MONTH, stmtSelectedDay: CURRENT_DAY,
+  openSwatchId: null,
+  editingDebtId: null,
+  calcPrincipal: 78500, calcRate: 3.6, calcPeriods: 23, calcPrepay: 20000, calcMode: 'reduce',
+  dailyType: 'expense',
+  dailyCategory: '餐饮美食',
+  dailyIsFixed: false,
+  dailyRecords: [
+    { id: 101, date: '12月13日', type: 'expense', category: '餐饮美食', amount: 86, isFixed: false, note: '午餐 + 咖啡' },
+    { id: 102, date: '12月13日', type: 'income', category: '副业兼职', amount: 3200, isFixed: false, note: '设计咨询尾款' },
+    { id: 103, date: '12月10日', type: 'income', category: '工资薪金', amount: 22500, isFixed: true, note: '12月固定薪资' },
+    { id: 104, date: '12月08日', type: 'expense', category: '房租水电', amount: 3600, isFixed: true, note: '本月房租物业' },
+    { id: 105, date: '12月05日', type: 'expense', category: '交通出行', amount: 280, isFixed: false, note: '油费 + 停车' },
+  ],
+  quarterlyBase: [
+    { label: 'Q1', income: 71000, expense: 49200 },
+    { label: 'Q2', income: 74500, expense: 51800 },
+    { label: 'Q3', income: 78200, expense: 53400 },
+    { label: 'Q4', income: 52000, expense: 36500 },
+  ],
+  annualBase: [
+    { label: '2024', income: 268000, expense: 196000 },
+    { label: '2025', income: 292000, expense: 208000 },
+    { label: '2026', income: 275700, expense: 190900 },
+  ],
+  addForm: {
+    mode: '分期贷款', inst: 'cmb', cardBg: 'default', title: '', rate: '3.6',
+    granted: '', remain: '', monthly: '', totalP: '36', paidP: '12',
+    repayDay: 15, stmtDay: 5, disburseDate: '2025-11-15', maturityDate: '2027-06-21',
+  },
+  debts: [
+    { id: 1, inst: 'cmb', cardBg: 'rose', title: '招行闪电贷', cat: '分期贷款', granted: 120000, remain: 78500, monthly: 3680, rate: 3.6, totalP: 36, paidP: 13, repayDay: 15, disburseDate: '2025-11-15', paid: false },
+    { id: 2, inst: 'douyin', cardBg: 'default', title: '抖音放心借分期', cat: '分期贷款', granted: 30000, remain: 16800, monthly: 2680, rate: 7.2, totalP: 12, paidP: 5, repayDay: 16, disburseDate: '2026-07-16', paid: false },
+    { id: 3, inst: 'pab', cardBg: 'amber', title: '平安新一贷', cat: '分期贷款', granted: 80000, remain: 51200, monthly: 2540, rate: 4.8, totalP: 36, paidP: 14, repayDay: 18, disburseDate: '2025-10-18', paid: false },
+    { id: 4, inst: 'nfb', cardBg: 'jade', title: '南银法巴消费分期', cat: '分期贷款', granted: 50000, remain: 32000, monthly: 2260, rate: 5.4, totalP: 24, paidP: 9, repayDay: 20, disburseDate: '2026-03-20', paid: false },
+    { id: 5, inst: 'xwbank', cardBg: 'navy', title: '新网好人贷', cat: '分期贷款', granted: 40000, remain: 24500, monthly: 1850, rate: 6.2, totalP: 24, paidP: 10, repayDay: 22, disburseDate: '2026-02-22', paid: false },
+    { id: 6, inst: 'mucfc', cardBg: 'default', title: '招联好期贷', cat: '分期贷款', granted: 35000, remain: 19200, monthly: 1640, rate: 6.8, totalP: 24, paidP: 11, repayDay: 25, disburseDate: '2026-01-25', paid: false },
+
+    { id: 7, inst: 'hzbank', cardBg: 'navy', title: '杭州银行公鸡贷', cat: '先息后本贷款', granted: 100000, remain: 101650, monthly: 330, rate: 3.96, totalP: 12, paidP: 7, repayDay: 19, maturityDate: '2027-01-19', paid: false },
+    { id: 8, inst: 'ccb', cardBg: 'amber', title: '建行建易贷', cat: '先息后本贷款', granted: 150000, remain: 153400, monthly: 425, rate: 3.4, totalP: 12, paidP: 4, repayDay: 21, maturityDate: '2027-08-21', paid: false },
+    { id: 9, inst: 'hsb', cardBg: 'rose', title: '徽商银行徽享贷', cat: '先息后本贷款', granted: 80000, remain: 81920, monthly: 280, rate: 4.2, totalP: 12, paidP: 5, repayDay: 26, maturityDate: '2027-07-26', paid: false },
+
+    // 信用卡：农行13日还款，广发13日出账单（展示两个日历当日均暗红无描边提醒）
+    { id: 10, inst: 'abc', cardBg: 'jade', title: '农行精粹白信用卡', cat: '信用卡', granted: 50000, remain: 4200, monthly: 4200, repayDay: 13, stmtDay: 20, paid: false },
+    { id: 11, inst: 'jdbaitiao', cardBg: 'rose', title: '京东白条', cat: '信用卡', granted: 25000, remain: 1850, monthly: 1850, repayDay: 14, stmtDay: 6, paid: false },
+    { id: 12, inst: 'cgb', cardBg: 'default', title: '广发鼎极信用卡', cat: '信用卡', granted: 55000, remain: 5100, monthly: 5100, repayDay: 17, stmtDay: 13, paid: false },
+    { id: 13, inst: 'ceb', cardBg: 'plum', title: '光大孝心白信用卡', cat: '信用卡', granted: 48000, remain: 3600, monthly: 3600, repayDay: 19, stmtDay: 1, paid: false },
+    { id: 14, inst: 'cmbc', cardBg: 'jade', title: '民生标白信用卡', cat: '信用卡', granted: 45000, remain: 2900, monthly: 2900, repayDay: 23, stmtDay: 5, paid: false },
+    { id: 15, inst: 'cmb', cardBg: 'amber', title: '招行经典白信用卡', cat: '信用卡', granted: 100000, remain: 12400, monthly: 12400, repayDay: 25, stmtDay: 7, paid: false },
+    { id: 16, inst: 'bocom', cardBg: 'navy', title: '交行白麒麟信用卡', cat: '信用卡', granted: 65000, remain: 6800, monthly: 6800, repayDay: 28, stmtDay: 3, paid: false },
+  ]
+};
+
+function applyTheme() {
+  let effective = state.colorScheme;
+  if (effective === 'system') {
+    effective = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  document.documentElement.setAttribute('data-theme', effective);
+}
+
+function daysUntil(day, paid) {
+  if (paid) return 30 + day;
+  const daysInThisMonth = new Date(CURRENT_YEAR, CURRENT_MONTH, 0).getDate();
+  if (day >= state.todayDay) return day - state.todayDay;
+  return daysInThisMonth - state.todayDay + day;
+}
+function daysUntilDateStr(dateStr) {
+  if (!dateStr) return 999;
+  const now = new Date(CURRENT_YEAR, CURRENT_MONTH - 1, CURRENT_DAY);
+  const target = new Date(dateStr + 'T00:00:00');
+  return Math.max(0, Math.round((target - now) / 86400000));
+}
+
+function saveState() {
+  try {
+    const payload = {
+      remainingCash: state.remainingCash,
+      debts: state.debts,
+      dailyRecords: state.dailyRecords,
+      colorScheme: state.colorScheme,
+      language: state.language,
+      widgetCountdown: state.widgetCountdown,
+      widgetMonthly: state.widgetMonthly
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (typeof saved.remainingCash === 'number') state.remainingCash = saved.remainingCash;
+    if (Array.isArray(saved.debts)) state.debts = saved.debts;
+    if (Array.isArray(saved.dailyRecords)) state.dailyRecords = saved.dailyRecords;
+    if (saved.colorScheme) state.colorScheme = saved.colorScheme;
+    if (saved.language) state.language = saved.language;
+    if (typeof saved.widgetCountdown === 'boolean') state.widgetCountdown = saved.widgetCountdown;
+    if (typeof saved.widgetMonthly === 'boolean') state.widgetMonthly = saved.widgetMonthly;
+  } catch (e) {}
+}
+
+function deleteDebt(id) {
+  if (!confirm('确定删除这条记录吗？')) return;
+  state.debts = state.debts.filter(d => d.id !== id);
+  saveState();
+  render();
+}
+
+function clearAllDemoData() {
+  if (!confirm('确定清空所有演示账目与流水，从零开始录入真实数据吗？')) return;
+  state.debts = [];
+  state.dailyRecords = [];
+  state.remainingCash = 0;
+  saveState();
+  closeModal('settingsSheet');
+  render();
+}
+function getSorted(cat) {
+  return state.debts.filter(d => !cat || d.cat === cat).slice().sort((a, b) => {
+    if (a.paid !== b.paid) return a.paid ? 1 : -1;
+    return daysUntil(a.repayDay, a.paid) - daysUntil(b.repayDay, b.paid);
+  });
+}
+function togglePaid(id) { const item = state.debts.find(d => d.id === id); if (item) { item.paid = !item.paid; saveState(); render(); } }
+function setCardBg(id, presetId) { const item = state.debts.find(d => d.id === id); if (item) { item.cardBg = presetId; saveState(); render(); } }
+function toggleSwatch(id) { state.openSwatchId = state.openSwatchId === id ? null : id; render(); }
+
+function cardSwatchHTML(item) {
+  if (state.openSwatchId !== item.id) return '';
+  return `<div class="card-swatch-row" style="justify-content:space-between"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:10.5px;color:var(--text-2)">底色:</span>${CARD_BG_PRESETS.map(p => `<button class="swatch-dot ${(item.cardBg || 'default') === p.id ? 'active' : ''}" style="background:${p.dot}" title="${p.name}" onclick="setCardBg(${item.id}, '${p.id}')"></button>`).join('')}</div><button class="pill-btn danger-soft" style="padding:3px 8px;font-size:10px" onclick="deleteDebt(${item.id})">删除</button></div>`;
+}
+
+function renderTopBar() {
+  const bar = document.getElementById('topUtilityBar');
+  let leftHTML = '';
+  let addBtn = '';
+  if (state.tab === 'credit') {
+    leftHTML = `<span style="font-size:18px;font-weight:700">信用卡</span>`;
+    addBtn = `<button class="pill-btn amber-soft" onclick="openAddDebtModal('信用卡')">+ 新增信用卡</button>`;
+  } else if (state.tab === 'loans') {
+    leftHTML = `<span style="font-size:18px;font-weight:700">贷款管理</span>`;
+    addBtn = `<button class="pill-btn amber-soft" onclick="openAddDebtModal('${state.loanSubTab}')">+ 新增贷款</button>`;
+  }
+
+  bar.innerHTML = `
+    ${leftHTML}
+    <div class="top-right-actions">
+      ${addBtn}
+      <button class="icon-circle-btn" onclick="openSettingsModal()" title="设置" aria-label="设置">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+      </button>
+    </div>`;
+}
+
+// 1. 总览最顶部：暗红色底色 + 多笔不折叠直接展开提醒（未来3天内全部列出）
+function buildExpandedTopReminderHTML() {
+  const upcoming = getSorted(null).filter(d => !d.paid && daysUntil(d.repayDay, false) <= 3);
+  if (upcoming.length === 0) return '';
+  const total3Days = upcoming.reduce((s, d) => s + d.monthly, 0);
+
+  return `
+    <div class="dark-red-reminder-card">
+      <div class="dark-red-head">
+        <span>近 3 日还款提醒（共 ${upcoming.length} 笔）</span>
+        <span class="num">合计 ${fmt(total3Days)}</span>
+      </div>
+      ${upcoming.map(item => {
+        const d = daysUntil(item.repayDay, false);
+        const when = d === 0 ? '今日到期' : (d === 1 ? '明日到期' : `${d}天后还`);
+        return `
+          <div class="dark-red-row" onclick="switchTab('${item.cat === '信用卡' ? 'credit' : 'loans'}')">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0">
+              <span class="dark-red-when">${when}</span>
+              <span style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${instMap[item.inst].tag} · ${item.title}</span>
+            </div>
+            <span class="num" style="font-size:13px;font-weight:700;flex-shrink:0">${fmt(item.monthly)}</span>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// 2 & 3. 还款日历 & 信用卡日历（当天均用暗红色填充，无描边）
+function buildCalendarHTML(mode) {
+  const isRepay = mode === 'repay';
+  const y = isRepay ? state.repayYear : state.stmtYear;
+  const m = isRepay ? state.repayMonth : state.stmtMonth;
+  const selDay = isRepay ? state.repaySelectedDay : state.stmtSelectedDay;
+
+  const firstWeekday = new Date(y, m - 1, 1).getDay();
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const events = {};
+  state.debts.forEach(d => {
+    if (isRepay) {
+      const day = Math.min(d.repayDay, daysInMonth);
+      (events[day] = events[day] || []).push(d);
+    } else if (d.cat === '信用卡' && d.stmtDay) {
+      const day = Math.min(d.stmtDay, daysInMonth);
+      (events[day] = events[day] || []).push(d);
+    }
+  });
+
+  let cells = '';
+  for (let i = 0; i < firstWeekday; i++) cells += `<div></div>`;
+  for (let day = 1; day <= daysInMonth; day++) {
+    const list = events[day] || [];
+    const filled = list.length > 0;
+    const isToday = day === state.todayDay && m === CURRENT_MONTH && y === CURRENT_YEAR;
+    const allPaid = isRepay && filled && list.every(x => x.paid);
+    // 两个日历当天有提醒均直接用暗红色填充、不要描边
+    const todayDarkRed = isToday && filled && !allPaid;
+
+    let bgStyle = '';
+    if (filled && !todayDarkRed) {
+      const c1 = instMap[list[0].inst].color;
+      bgStyle = list.length === 1
+        ? `background:${c1};`
+        : `background:linear-gradient(155deg, ${c1} 50%, ${instMap[list[1].inst].color} 50%);`;
+    }
+
+    const cls = [
+      'cal-cell',
+      filled ? 'filled' : '',
+      todayDarkRed ? 'today-dark-red' : '',
+      allPaid ? 'all-paid' : '',
+      selDay === day ? 'selected' : '',
+      isToday ? 'today' : ''
+    ].join(' ');
+
+    const bankLabels = list.slice(0, 2).map(d => `<span class="cal-bank-txt">${instMap[d.inst].tag}</span>`).join('') +
+      (list.length > 2 ? `<span class="cal-bank-txt" style="opacity:0.85">+${list.length - 2}</span>` : '');
+
+    cells += `<div class="${cls}" style="${bgStyle}" onclick="selectCalDay('${mode}', ${day})"><span class="cal-day num">${day}</span>${bankLabels}</div>`;
+  }
+
+  const dayList = events[selDay] || [];
+  const daySum = dayList.reduce((s, d) => s + d.monthly, 0);
+  const drawerItems = dayList.length === 0
+    ? `<div style="font-size:12px;color:var(--text-3);padding:6px 0">${isRepay ? '当日无还款计划，轻松喘口气。' : '当日无信用卡出账单。'}</div>`
+    : dayList.map(d => `
+      <div class="cal-drawer-item">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          ${morandiPill(d.inst)}
+          <div style="min-width:0">
+            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</div>
+            <div style="font-size:11px;color:var(--text-3)">${isRepay ? `${d.cat} · 每月${d.repayDay}日还` : `还款日：每月${d.repayDay}日 · 次日刷卡最长免息`}</div>
+          </div>
+        </div>
+        ${isRepay ? `
+          <div style="text-align:right;flex-shrink:0">
+            <div class="num" style="font-size:13px;font-weight:700;color:${d.paid ? 'var(--emerald-soft)' : 'var(--text-1)'}">${fmt(d.monthly)}</div>
+            <button class="pill-btn ${d.paid ? 'emerald-soft' : 'amber-solid'}" style="margin-top:4px;padding:2px 8px;font-size:10px" onclick="togglePaid(${d.id})">${d.paid ? '已还' : '标已还'}</button>
+          </div>` : `<div class="num" style="font-size:12px;font-weight:600;color:var(--emerald-soft);flex-shrink:0">余 ${fmt(Math.max(0, d.granted - d.remain))}</div>`}
+      </div>`).join('');
+
+  return `
+    <div class="bento-card">
+      <div class="card-head">
+        <div>
+          <div class="card-label" style="color:var(--text-1)"><span style="color:var(--dark-red)">●</span> ${isRepay ? '还款日历' : '信用卡日历'}</div>
+          <div style="font-size:11px;color:var(--text-2);margin-top:2px">${isRepay ? '当日待还暗红提醒 · 莫兰迪整格白字' : '当日出账暗红提醒 · 莫兰迪整格白字'}</div>
+        </div>
+        <div class="cal-nav">
+          <button class="cal-arrow" onclick="shiftMonth('${mode}', -1)">‹</button>
+          <span class="num" style="font-size:12px;font-weight:600">${y}年${m}月</span>
+          <button class="cal-arrow" onclick="shiftMonth('${mode}', 1)">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+      <div class="cal-grid">${cells}</div>
+      <div class="cal-drawer">
+        <div style="display:flex;justify-content:space-between;font-size:12px">
+          <span style="color:var(--text-2);font-weight:600">${m}月${selDay}日 · ${isRepay ? '应还明细' : '账单出账'}</span>
+          ${isRepay && dayList.length ? `<span class="num" style="color:var(--amber);font-weight:700">当日合计 ${fmt(daySum)}</span>` : ''}
+        </div>
+        ${drawerItems}
+      </div>
+    </div>`;
+}
+
+function buildIncomeExpenseChartHTML(monthIn, monthOut) {
+  const isQ = state.chartPeriod === 'quarter';
+  const series = isQ
+    ? state.quarterlyBase.map((q, idx) => idx === 3 ? { label: q.label, income: q.income + monthIn, expense: q.expense + monthOut } : q)
+    : state.annualBase.map((y, idx) => idx === 2 ? { label: y.label, income: y.income + monthIn, expense: y.expense + monthOut } : y);
+
+  const maxVal = Math.max(1, ...series.flatMap(s => [s.income, s.expense]));
+  const sumIn = series.reduce((a, s) => a + s.income, 0);
+  const sumOut = series.reduce((a, s) => a + s.expense, 0);
+
+  return `
+    <div class="bento-card">
+      <div class="card-head" style="margin-bottom:8px">
+        <div>
+          <div class="card-label" style="color:var(--text-1)"><span style="color:var(--emerald-soft)">●</span> 季度 / 年度收支统计</div>
+          <div style="font-size:11px;color:var(--text-2);margin-top:2px">绿柱收入 · 金柱支出</div>
+        </div>
+        <div class="seg-bar" style="margin:0;width:116px;padding:3px">
+          <button class="seg-btn ${isQ ? 'active' : ''}" style="height:24px;font-size:11px" onclick="state.chartPeriod='quarter';render()">季度</button>
+          <button class="seg-btn ${!isQ ? 'active' : ''}" style="height:24px;font-size:11px" onclick="state.chartPeriod='year';render()">年度</button>
+        </div>
+      </div>
+      <div class="chart-bars" style="grid-template-columns:repeat(${series.length}, 1fr)">
+        ${series.map(s => `<div class="chart-col"><div class="chart-pair"><div class="bar-in" style="height:${Math.max(8, Math.round((s.income/maxVal)*82))}px"></div><div class="bar-out" style="height:${Math.max(8, Math.round((s.expense/maxVal)*82))}px"></div></div><span class="chart-lbl num">${s.label}</span></div>`).join('')}
+      </div>
+      <div class="sub-grid-3">
+        <div class="sub-tile"><div class="sub-tile-lbl">${isQ ? '全年收入' : '近3年收入'}</div><div class="sub-tile-val num" style="color:var(--emerald-soft);font-size:12.5px">${fmtCompact(sumIn)}</div></div>
+        <div class="sub-tile"><div class="sub-tile-lbl">${isQ ? '全年支出' : '近3年支出'}</div><div class="sub-tile-val num" style="color:var(--amber);font-size:12.5px">${fmtCompact(sumOut)}</div></div>
+        <div class="sub-tile"><div class="sub-tile-lbl">净结余</div><div class="sub-tile-val num" style="font-size:12.5px">${fmtCompact(sumIn - sumOut)}</div></div>
+      </div>
+    </div>`;
+}
+
+function buildMonthlyLedgerCardHTML(monthIn, monthOut) {
+  const net = monthIn - monthOut;
+  const ratio = monthIn > 0 ? Math.min(100, Math.round((monthOut / monthIn) * 100)) : 0;
+
+  // 按 MOZE 分类聚合统计本月支出
+  const catSums = {};
+  state.dailyRecords.filter(r => r.type === 'expense').forEach(r => {
+    catSums[r.category] = (catSums[r.category] || 0) + r.amount;
+  });
+  const topCats = Object.entries(catSums).sort((a, b) => b[1] - a[1]).slice(0, 4);
+
+  return `
+    <div class="bento-card warm">
+      <div class="card-head">
+        <div>
+          <div class="card-label" style="color:var(--amber)">● 月度收支统计（12月）</div>
+          <div style="font-size:11px;color:var(--text-2);margin-top:2px">关联「+」MOZE 分类记账 · 支持固定收支</div>
+        </div>
+        <button class="pill-btn amber-solid" onclick="openDailyModal()">+ 记一笔</button>
+      </div>
+
+      <div class="sub-grid-3" style="margin-top:4px">
+        <div class="sub-tile"><div class="sub-tile-lbl">本月收入</div><div class="sub-tile-val num" style="color:var(--emerald-soft);font-size:13.5px">+${fmt(monthIn)}</div></div>
+        <div class="sub-tile"><div class="sub-tile-lbl">本月支出</div><div class="sub-tile-val num" style="color:var(--danger);font-size:13.5px">-${fmt(monthOut)}</div></div>
+        <div class="sub-tile"><div class="sub-tile-lbl">本月结余</div><div class="sub-tile-val num" style="font-size:13.5px">${net >= 0 ? '+' : ''}${fmt(net)}</div></div>
+      </div>
+
+      ${topCats.length ? `
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+          ${topCats.map(([c, v]) => `<span class="cat-stat-pill">${c} <strong class="num" style="color:var(--text-1)">${fmt(v)}</strong></span>`).join('')}
+        </div>` : ''}
+
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-3);margin-top:10px">
+        <span>本月支出占收入比</span><span class="num">${ratio}%</span>
+      </div>
+      <div class="progress-track" style="margin:5px 0 8px">
+        <div class="progress-fill" style="width:${Math.max(4, ratio)}%;background:${ratio > 80 ? 'var(--dark-red)' : 'var(--emerald)'}"></div>
+      </div>
+
+      ${state.dailyRecords.slice(0, 3).map(r => `
+        <div class="mini-row" style="padding:5px 0;border-top:1px solid var(--border)">
+          <span style="color:var(--text-2)">${r.date} · ${r.category}${r.isFixed ? ' · 固定' : ''}</span>
+          <span class="num" style="font-weight:700;color:${r.type==='income'?'var(--emerald-soft)':'var(--danger)'}">${r.type==='income'?'+':'-'}${fmt(r.amount)}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderOverview() {
+  const instList = state.debts.filter(d => d.cat === '分期贷款');
+  const ioList = state.debts.filter(d => d.cat === '先息后本贷款');
+  const ccList = state.debts.filter(d => d.cat === '信用卡');
+
+  const instMonthly = instList.reduce((s, d) => s + d.monthly, 0);
+  const ioMonthly = ioList.reduce((s, d) => s + d.monthly, 0);
+  const ccMonthly = ccList.reduce((s, d) => s + d.monthly, 0);
+  const loanMonthly = instMonthly + ioMonthly;
+
+  const instGranted = instList.reduce((s, d) => s + d.granted, 0);
+  const ioGranted = ioList.reduce((s, d) => s + d.granted, 0);
+  const ccLimit = ccList.reduce((s, d) => s + d.granted, 0);
+  const ccAvail = ccList.reduce((s, d) => s + Math.max(0, d.granted - d.remain), 0);
+  const loanGranted = instGranted + ioGranted;
+
+  const instRemain = instList.reduce((s, d) => s + d.remain, 0);
+  const ioRemain = ioList.reduce((s, d) => s + d.remain, 0);
+  const ccRemain = ccList.reduce((s, d) => s + d.remain, 0);
+  const loanRemain = instRemain + ioRemain;
+
+  const cov = loanMonthly > 0 ? (state.remainingCash / loanMonthly).toFixed(1) : '0.0';
+  const monthIn = state.dailyRecords.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0);
+  const monthOut = state.dailyRecords.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
+
+  return `
+    ${buildExpandedTopReminderHTML()}
+
+    <div class="bento-card warm">
+      <div class="card-head">
+        <span class="card-label" style="color:var(--emerald-soft)">● 剩余现金</span>
+        <button class="pill-btn amber-soft" onclick="openCashModal()">调整余额</button>
+      </div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+        <div class="hero-amount num">${fmt(state.remainingCash)}</div>
+        <span class="pill-btn ${parseFloat(cov) >= 1.5 ? 'emerald-soft' : 'danger-soft'}">覆盖 ${cov} 个月贷款</span>
+      </div>
+    </div>
+
+    <div class="bento-card">
+      <div class="card-head">
+        <span class="card-label" style="color:var(--amber)">● 每月还款总金额</span>
+        <span style="font-size:11px;color:var(--text-3)">分期 + 先息后本</span>
+      </div>
+      <div class="hero-amount num" style="font-size:28px">${fmt(loanMonthly)}</div>
+      <div class="sub-grid-2">
+        <div class="sub-tile"><div class="sub-tile-lbl"><span class="dot" style="background:#4E6E8E"></span>分期贷款月还</div><div class="sub-tile-val num">${fmt(instMonthly)}</div></div>
+        <div class="sub-tile"><div class="sub-tile-lbl"><span class="dot" style="background:var(--amber)"></span>先息后本月息</div><div class="sub-tile-val num">${fmt(ioMonthly)}</div></div>
+      </div>
+      <div class="mini-row" style="margin-top:9px;color:var(--text-3)">
+        <span>另含信用卡本期应还</span><span class="num" style="color:var(--text-2);font-weight:600">${fmt(ccMonthly)}</span>
+      </div>
+    </div>
+
+    <div class="bento-2col">
+      <div class="bento-card">
+        <div style="font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px">总授信额度</div>
+        <div class="num" style="font-size:20px;font-weight:700;margin-bottom:7px">${fmtCompact(loanGranted + ccLimit)}</div>
+        <div class="mini-row"><span style="color:var(--text-2)">分期总放款</span><span class="num">${fmtCompact(instGranted)}</span></div>
+        <div class="mini-row"><span style="color:var(--text-2)">先息总放款</span><span class="num">${fmtCompact(ioGranted)}</span></div>
+        <div class="mini-row"><span style="color:var(--amber)">信用卡总额</span><span class="num" style="color:var(--amber);font-weight:600">${fmtCompact(ccLimit)}</span></div>
+        <div class="mini-row"><span style="color:var(--emerald-soft)">信用卡剩余</span><span class="num" style="color:var(--emerald-soft);font-weight:600">${fmtCompact(ccAvail)}</span></div>
+      </div>
+      <div class="bento-card">
+        <div style="font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px">剩余总负债</div>
+        <div class="num" style="font-size:20px;font-weight:700;color:var(--danger);margin-bottom:7px">${fmtCompact(loanRemain)}</div>
+        <div class="mini-row"><span style="color:var(--text-2)">分期总剩余</span><span class="num">${fmtCompact(instRemain)}</span></div>
+        <div class="mini-row"><span style="color:var(--text-2)">先息总本息</span><span class="num">${fmtCompact(ioRemain)}</span></div>
+        <div class="mini-row"><span style="color:var(--text-3)">信用卡已用</span><span class="num" style="color:var(--text-3)">${fmtCompact(ccRemain)}</span></div>
+        <div class="mini-row"><span style="color:var(--text-3)">含卡总欠款</span><span class="num" style="color:var(--text-2)">${fmtCompact(loanRemain + ccRemain)}</span></div>
+      </div>
+    </div>
+
+    ${buildCalendarHTML('repay')}
+    ${buildCalendarHTML('stmt')}
+    ${buildIncomeExpenseChartHTML(monthIn, monthOut)}
+    ${buildMonthlyLedgerCardHTML(monthIn, monthOut)}
+  `;
+}
+
+function renderCreditCards() {
+  const list = getSorted('信用卡');
+  const totalDebt = list.reduce((s, d) => s + d.remain, 0);
+  const totalMonthly = list.reduce((s, d) => s + d.monthly, 0);
+  const totalLimit = list.reduce((s, d) => s + d.granted, 0);
+  const totalAvail = list.reduce((s, d) => s + Math.max(0, d.granted - d.remain), 0);
+
+  return `
+    <div class="bento-card warm">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><div style="font-size:11px;color:var(--text-2)">信用卡总欠款</div><div class="num" style="font-size:21px;font-weight:700;margin-top:2px">${fmt(totalDebt)}</div></div>
+        <div><div style="font-size:11px;color:var(--text-2)">每月总还款金额</div><div class="num" style="font-size:21px;font-weight:700;color:var(--amber);margin-top:2px">${fmt(totalMonthly)}</div></div>
+      </div>
+      <div class="sub-grid-2">
+        <div class="sub-tile"><div class="sub-tile-lbl">信用总额度</div><div class="sub-tile-val num">${fmt(totalLimit)}</div></div>
+        <div class="sub-tile"><div class="sub-tile-lbl">总剩余可用额度</div><div class="sub-tile-val num" style="color:var(--emerald-soft)">${fmt(totalAvail)}</div></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin:0 4px 10px">
+      <span>按最近还款时间排列 · 点击 🎨 自定义底色</span><span>共 ${list.length} 张</span>
+    </div>
+    ${list.map(d => {
+      const inst = instMap[d.inst] || INSTITUTIONS[0];
+      const avail = Math.max(0, d.granted - d.remain);
+      const days = daysUntil(d.repayDay, d.paid);
+      const badgeText = d.paid ? '本月已还' : (days === 0 ? '今日到期' : (days === 1 ? '明日到期' : `${days}天后还`));
+      const pct = Math.min(100, (d.remain / Math.max(1, d.granted)) * 100);
+      return `
+        <div class="bento-card" style="padding:14px;${cardBgInlineStyle(d.cardBg)}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0">${morandiPill(d.inst)}<span style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+              <button class="palette-toggle-btn" title="自定义卡片底色" onclick="toggleSwatch(${d.id})">🎨</button>
+              <span class="pill-btn ${d.paid ? 'emerald-soft' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+            </div>
+          </div>
+          <div class="info-grid">
+            <div><div class="info-cell-lbl">信用总额度</div><div class="info-cell-val num">${fmt(d.granted)}</div></div>
+            <div><div class="info-cell-lbl">剩余可用额度</div><div class="info-cell-val num" style="color:var(--emerald-soft)">${fmt(avail)}</div></div>
+            <div style="text-align:right"><div class="info-cell-lbl">本期应还</div><div class="info-cell-val num" style="color:var(--amber)">${fmt(d.monthly)}</div></div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${Math.max(4, pct)}%;background:${inst.color}"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;color:var(--text-3)">账单日 每月${d.stmtDay}日 · 还款日 每月${d.repayDay}日</span>
+            <button class="pill-btn ${d.paid ? 'emerald-soft' : 'amber-soft'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
+          </div>
+          ${cardSwatchHTML(d)}
+        </div>`;
+    }).join('')}
+  `;
+}
+
+function renderLoans() {
+  const isInstallment = state.loanSubTab === '分期贷款';
+  const list = getSorted(state.loanSubTab);
+  const totalDebt = list.reduce((s, d) => s + d.remain, 0);
+  const totalMonthly = list.reduce((s, d) => s + d.monthly, 0);
+
+  return `
+    <div class="seg-bar">
+      <button class="seg-btn ${isInstallment ? 'active' : ''}" onclick="setLoanSubTab('分期贷款')">分期贷款</button>
+      <button class="seg-btn ${!isInstallment ? 'active' : ''}" onclick="setLoanSubTab('先息后本贷款')">先息后本贷款</button>
+    </div>
+    <div class="bento-card warm">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="flex:1"><div style="font-size:12px;color:var(--text-2);margin-bottom:4px">${state.loanSubTab}总欠款</div><div class="num" style="font-size:21px;font-weight:700">${fmt(totalDebt)}</div></div>
+        <div style="width:1px;height:40px;background:var(--border)"></div>
+        <div style="flex:1"><div style="font-size:12px;color:var(--text-2);margin-bottom:4px">每月总还款金额</div><div class="num" style="font-size:21px;font-weight:700;color:var(--amber)">${fmt(totalMonthly)}</div></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin:0 4px 10px">
+      <span>按最近还款时间排列 · 点击 🎨 自定义底色</span><span>共 ${list.length} 笔</span>
+    </div>
+    ${list.map(d => {
+      const inst = instMap[d.inst] || INSTITUTIONS[0];
+      const days = daysUntil(d.repayDay, d.paid);
+      const badgeText = d.paid ? '本月已还' : (days === 0 ? '今日到期' : (days === 1 ? '明日到期' : `${days}天后还`));
+      if (isInstallment) {
+        const remP = Math.max(0, (d.totalP || 12) - (d.paidP || 0));
+        const remPrincipal = d.remain;
+        const remInterest = Math.max(0, Math.round(d.monthly * remP - remPrincipal));
+        const pct = Math.min(100, ((d.paidP || 0) / Math.max(1, d.totalP || 12)) * 100);
+        return `
+          <div class="bento-card" style="padding:14px;${cardBgInlineStyle(d.cardBg)}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+              <div style="display:flex;align-items:center;gap:7px;min-width:0">${morandiPill(d.inst)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                <button class="palette-toggle-btn" title="自定义卡片底色" onclick="toggleSwatch(${d.id})">🎨</button>
+                <span class="pill-btn ${d.paid ? 'emerald-soft' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+              </div>
+            </div>
+            <div class="info-grid">
+              <div><div class="info-cell-lbl">每期应还</div><div class="info-cell-val num" style="font-size:15px;color:var(--amber)">${fmt(d.monthly)}</div></div>
+              <div><div class="info-cell-lbl">贷款总额</div><div class="info-cell-val num">${fmt(d.granted)}</div></div>
+              <div style="text-align:right"><div class="info-cell-lbl">年化利率</div><div class="info-cell-val num">${(d.rate || 0).toFixed(2)}%</div></div>
+            </div>
+            <div class="info-grid cols-2" style="margin-top:8px;padding-top:8px">
+              <div class="sub-tile" style="padding:8px 10px"><div class="info-cell-lbl">剩余待还本金</div><div class="info-cell-val num" style="font-size:14px">${fmt(remPrincipal)}</div></div>
+              <div class="sub-tile" style="padding:8px 10px"><div class="info-cell-lbl">剩余待还总利息</div><div class="info-cell-val num" style="font-size:14px;color:var(--danger)">${fmt(remInterest)}</div></div>
+            </div>
+            <div class="info-grid" style="margin-top:8px;padding-top:8px">
+              <div><div class="info-cell-lbl">总期数</div><div class="info-cell-val num">${d.totalP} 期</div></div>
+              <div><div class="info-cell-lbl">已还期数</div><div class="info-cell-val num" style="color:var(--emerald-soft)">${d.paidP} 期</div></div>
+              <div style="text-align:right"><div class="info-cell-lbl">剩余期数</div><div class="info-cell-val num">${remP} 期</div></div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${Math.max(4, pct)}%;background:${inst.color}"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:11px;color:var(--text-3)">每月${d.repayDay}日还 · 放款 ${d.disburseDate || '—'}</span>
+              <button class="pill-btn ${d.paid ? 'emerald-soft' : 'amber-soft'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
+            </div>
+            ${cardSwatchHTML(d)}
+          </div>`;
+      } else {
+        const matDays = daysUntilDateStr(d.maturityDate);
+        return `
+          <div class="bento-card" style="padding:14px;${cardBgInlineStyle(d.cardBg)}">
+            <div class="maturity-banner ${matDays <= 45 ? 'urgent' : ''}"><span>⏰ 最后还款时间：${d.maturityDate || '未设置'}</span><span class="num">剩 ${matDays} 天还本</span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+              <div style="display:flex;align-items:center;gap:7px;min-width:0">${morandiPill(d.inst)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                <button class="palette-toggle-btn" title="自定义卡片底色" onclick="toggleSwatch(${d.id})">🎨</button>
+                <span class="pill-btn ${d.paid ? 'emerald-soft' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+              </div>
+            </div>
+            <div class="info-grid">
+              <div><div class="info-cell-lbl">每期利息应还</div><div class="info-cell-val num" style="font-size:15px;color:var(--amber)">${fmt(d.monthly)}</div></div>
+              <div><div class="info-cell-lbl">贷款总额</div><div class="info-cell-val num">${fmt(d.granted)}</div></div>
+              <div style="text-align:right"><div class="info-cell-lbl">年化利率</div><div class="info-cell-val num">${(d.rate || 0).toFixed(2)}%</div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding-top:9px;border-top:1px solid var(--border)">
+              <span style="font-size:11px;color:var(--text-3)">每月付息日：每月 ${d.repayDay} 日</span>
+              <button class="pill-btn ${d.paid ? 'emerald-soft' : 'amber-soft'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 本月已付息' : '标已付息'}</button>
+            </div>
+            ${cardSwatchHTML(d)}
+          </div>`;
+      }
+    }).join('')}
+  `;
+}
+
+// 4. MOZE 风格固定收支类型记账 Sheet
+function openDailyModal() { renderDailyBody(); document.getElementById('dailySheet').classList.add('open'); }
+function renderDailyBody() {
+  const totalIn = state.dailyRecords.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0);
+  const totalOut = state.dailyRecords.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
+  const cats = state.dailyType === 'expense' ? MOZE_EXPENSE_CATS : MOZE_INCOME_CATS;
+  if (!cats.some(c => c.name === state.dailyCategory)) state.dailyCategory = cats[0].name;
+
+  document.getElementById('dailySheetBody').innerHTML = `
+    <div class="sub-grid-2" style="margin-top:0;margin-bottom:12px">
+      <div class="sub-tile"><div class="sub-tile-lbl">本月收入</div><div class="sub-tile-val num" style="color:var(--emerald-soft)">+${fmt(totalIn)}</div></div>
+      <div class="sub-tile"><div class="sub-tile-lbl">本月支出</div><div class="sub-tile-val num" style="color:var(--danger)">-${fmt(totalOut)}</div></div>
+    </div>
+    <div class="form-section">
+      <div class="seg-bar" style="margin-bottom:8px">
+        <button class="seg-btn ${state.dailyType==='expense'?'active':''}" onclick="state.dailyType='expense';state.dailyCategory=MOZE_EXPENSE_CATS[0].name;renderDailyBody()">支出</button>
+        <button class="seg-btn ${state.dailyType==='income'?'active':''}" onclick="state.dailyType='income';state.dailyCategory=MOZE_INCOME_CATS[0].name;renderDailyBody()">收入</button>
+      </div>
+      <div style="font-size:11px;color:var(--text-2)">选择 MOZE 固定收支分类（已选：<strong style="color:var(--amber)">${state.dailyCategory}</strong>）</div>
+      <div class="moze-cat-grid">
+        ${cats.map(c => `
+          <button class="moze-cat-btn ${state.dailyCategory===c.name?'active':''}" onclick="state.dailyCategory='${c.name}';renderDailyBody()">
+            <span class="moze-ico" style="background:${c.color}">${c.short}</span>
+            <span>${c.name.slice(0,2)}</span>
+          </button>`).join('')}
+      </div>
+      <div class="form-row"><label>金额 (元)</label><input id="dAmt" class="form-input num" type="number" placeholder="输入金额" /></div>
+      <div class="form-row"><label>备注</label><input id="dNote" class="form-input" placeholder="选填（如：美团/工资）" /></div>
+      <div class="form-row">
+        <label>设为每月固定收支</label>
+        <input type="checkbox" ${state.dailyIsFixed?'checked':''} onchange="state.dailyIsFixed=this.checked" style="accent-color:var(--amber);width:18px;height:18px" />
+      </div>
+      <button class="cta-full" style="margin-top:8px;height:42px;font-size:14px" onclick="addDailyRecord()">保存并统计至月度/季度</button>
+    </div>
+    <div class="form-section">
+      <div class="form-sec-title"><span>每日收支流水</span><span>共 ${state.dailyRecords.length} 笔</span></div>
+      ${state.dailyRecords.map(r => `
+        <div class="settings-item">
+          <div>
+            <div style="font-weight:600;font-size:13px">${r.category} ${r.isFixed ? '<span class="pill-btn amber-soft" style="padding:1px 6px;font-size:9.5px">固定</span>' : ''} <span style="font-size:11px;color:var(--text-3)">${r.date}</span></div>
+            <div style="font-size:11px;color:var(--text-3)">${r.note || '无备注'}</div>
+          </div>
+          <span class="num" style="font-weight:700;color:${r.type==='income'?'var(--emerald-soft)':'var(--danger)'}">${r.type==='income'?'+':'-'}${fmt(r.amount)}</span>
+        </div>`).join('')}
+    </div>`;
+}
+function addDailyRecord() {
+  const amt = parseFloat(document.getElementById('dAmt').value);
+  if (!amt || amt <= 0) return;
+  const note = document.getElementById('dNote').value.trim();
+  const todayStr = `${CURRENT_MONTH}月${CURRENT_DAY}日`;
+  state.dailyRecords.unshift({ id: Date.now(), date: todayStr, type: state.dailyType, category: state.dailyCategory, amount: amt, isFixed: state.dailyIsFixed, note });
+  state.remainingCash = Math.max(0, state.remainingCash + (state.dailyType === 'income' ? amt : -amt));
+  saveState();
+  renderDailyBody(); render();
+}
+
+// Settings, Calc, Add Debt Sheets
+function openSettingsModal() { renderSettingsBody(); document.getElementById('settingsSheet').classList.add('open'); }
+function renderSettingsBody() {
+  document.getElementById('settingsSheetBody').innerHTML = `
+    <div class="form-section">
+      <div class="form-sec-title"><span>颜色方案</span></div>
+      <div class="seg-bar" style="margin-bottom:0">
+        <button class="seg-btn ${state.colorScheme==='system'?'active':''}" onclick="setColorScheme('system')">跟随系统</button>
+        <button class="seg-btn ${state.colorScheme==='light'?'active':''}" onclick="setColorScheme('light')">浅色方案</button>
+        <button class="seg-btn ${state.colorScheme==='dark'?'active':''}" onclick="setColorScheme('dark')">深色方案</button>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-sec-title"><span>工具与计算</span></div>
+      <div class="settings-item" style="cursor:pointer" onclick="closeModal('settingsSheet');openCalcModal()"><span>提前还款计算器</span><span style="color:var(--amber);font-weight:600">打开 ›</span></div>
+    </div>
+    <div class="form-section">
+      <div class="form-sec-title"><span>通用与小组件</span></div>
+      <div class="settings-item"><span>语言选项</span><select class="form-input" style="width:120px;padding:5px 8px" onchange="state.language=this.value"><option ${state.language==='简体中文'?'selected':''}>简体中文</option><option ${state.language==='繁體中文'?'selected':''}>繁體中文</option><option ${state.language==='English'?'selected':''}>English</option><option ${state.language==='跟随系统'?'selected':''}>跟随系统</option></select></div>
+      <div class="settings-item"><span>桌面小组件 · 还款倒计时</span><input type="checkbox" ${state.widgetCountdown?'checked':''} onchange="state.widgetCountdown=this.checked" style="accent-color:var(--amber);width:18px;height:18px" /></div>
+      <div class="settings-item"><span>桌面小组件 · 本月应还概览</span><input type="checkbox" ${state.widgetMonthly?'checked':''} onchange="state.widgetMonthly=this.checked" style="accent-color:var(--amber);width:18px;height:18px" /></div>
+    </div>
+    <div class="form-section">
+      <div class="form-sec-title"><span>数据管理（纯本地存储 · 导入与导出）</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="pill-btn amber-soft" style="justify-content:center;height:38px" onclick="exportDataDemo()">导出 JSON 备份</button>
+        <button class="pill-btn emerald-soft" style="justify-content:center;height:38px" onclick="importDataDemo()">导入 JSON 恢复</button>
+      </div>
+      <button class="pill-btn danger-soft" style="width:100%;justify-content:center;height:36px;margin-top:9px" onclick="clearAllDemoData()">清空示例数据（开始真实记账）</button>
+      <div id="dataMsg" style="font-size:11px;color:var(--emerald-soft);margin-top:8px"></div>
+    </div>`;
+}
+function setColorScheme(mode) { state.colorScheme = mode; saveState(); applyTheme(); renderSettingsBody(); render(); }
+function exportDataDemo() {
+  const json = JSON.stringify({ remainingCash: state.remainingCash, debts: state.debts, dailyRecords: state.dailyRecords }, null, 2);
+  navigator.clipboard?.writeText(json).catch(()=>{});
+  const blob = new Blob([json], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `qingzhang-backup-${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DAY}.json`;
+  a.click();
+  const el = document.getElementById('dataMsg');
+  if (el) el.textContent = `已下载并复制备份（${state.debts.length} 条负债，${state.dailyRecords.length} 条收支）。`;
+}
+function importDataDemo() {
+  const raw = prompt('粘贴之前导出的 JSON 备份内容：');
+  if (!raw) return;
+  try { const obj = JSON.parse(raw); if (Array.isArray(obj.debts)) { state.debts = obj.debts; if (typeof obj.remainingCash === 'number') state.remainingCash = obj.remainingCash; if (Array.isArray(obj.dailyRecords)) state.dailyRecords = obj.dailyRecords; saveState(); render(); } } catch { alert('JSON 格式不正确'); }
+}
+
+function openCalcModal() { renderCalcBody(); document.getElementById('calcSheet').classList.add('open'); }
+function renderCalcBody() {
+  const P = state.calcPrincipal, r = (state.calcRate / 100) / 12, n = Math.max(1, state.calcPeriods);
+  const prepay = Math.min(P, state.calcPrepay);
+  const origM = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+  const origInt = Math.max(0, origM * n - P);
+  const newP = Math.max(0, P - prepay);
+  let newM = origM, newN = n;
+  if (state.calcMode === 'reduce') newM = newP <= 0 ? 0 : (r === 0 ? newP / n : (newP * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+  else newN = newP <= 0 ? 0 : (r === 0 ? Math.ceil(newP / origM) : Math.ceil(-Math.log(1 - (newP * r) / origM) / Math.log(1 + r)));
+  const saved = Math.max(0, origInt - Math.max(0, newM * newN - newP));
+  document.getElementById('calcSheetBody').innerHTML = `
+    <div class="form-section">
+      <div class="form-sec-title"><span>当前贷款</span><button class="pill-btn amber-soft" onclick="state.calcPrincipal=78500;state.calcRate=3.6;state.calcPeriods=23;renderCalcBody()">↓ 带入招行闪电贷</button></div>
+      <div class="form-row"><label>剩余本金 (元)</label><input class="form-input num" type="number" value="${state.calcPrincipal}" oninput="state.calcPrincipal=+this.value||0;renderCalcBody()" /></div>
+      <div class="form-row"><label>年化利率 (%)</label><input class="form-input num" type="number" step="0.1" value="${state.calcRate}" oninput="state.calcRate=+this.value||0;renderCalcBody()" /></div>
+      <div class="form-row"><label>剩余期数 (期)</label><input class="form-input num" type="number" value="${state.calcPeriods}" oninput="state.calcPeriods=+this.value||1;renderCalcBody()" /></div>
+      <div class="form-row"><label>提前还本金 (元)</label><input class="form-input num" type="number" value="${state.calcPrepay}" oninput="state.calcPrepay=+this.value||0;renderCalcBody()" /></div>
+      <div class="seg-bar" style="margin:10px 0 0"><button class="seg-btn ${state.calcMode==='reduce'?'active':''}" onclick="state.calcMode='reduce';renderCalcBody()">减少月供</button><button class="seg-btn ${state.calcMode==='shorten'?'active':''}" onclick="state.calcMode='shorten';renderCalcBody()">缩短期限</button></div>
+    </div>
+    <div class="form-section" style="border-color:var(--border-warm)">
+      <div style="font-size:12px;color:var(--emerald-soft);font-weight:600">✦ 预计节省总利息</div>
+      <div class="hero-amount num" style="color:var(--emerald-soft);margin:4px 0">¥${saved.toLocaleString('zh-CN',{maximumFractionDigits:2})}</div>
+      <div class="sub-grid-2"><div class="sub-tile"><div class="sub-tile-lbl">调整后月供</div><div class="sub-tile-val num">${fmt(newM)}</div></div><div class="sub-tile"><div class="sub-tile-lbl">调整后剩余期数</div><div class="sub-tile-val num">${newN} 期</div></div></div>
+    </div>`;
+}
+
+function openAddDebtModal(mode) { state.addForm.mode = mode; document.getElementById('addDebtTitle').textContent = '新增' + mode; renderAddDebtBody(); document.getElementById('addDebtSheet').classList.add('open'); }
+function renderAddDebtBody() {
+  const f = state.addForm;
+  const isCC = f.mode === '信用卡', isInst = f.mode === '分期贷款';
+  const remP = Math.max(0, (parseInt(f.totalP) || 0) - (parseInt(f.paidP) || 0));
+  const bankGrid = INSTITUTIONS.map(i => `<button class="bank-pick-btn" style="${i.id===f.inst?`background:${i.color};border-color:${i.color};color:#fff;`:''}" onclick="state.addForm.inst='${i.id}';renderAddDebtBody()">${i.tag}</button>`).join('');
+  const bgSwatches = CARD_BG_PRESETS.map(p => `<button class="swatch-dot ${f.cardBg===p.id?'active':''}" style="background:${p.dot};width:24px;height:24px" title="${p.name}" onclick="state.addForm.cardBg='${p.id}';renderAddDebtBody()"></button>`).join('');
+  const dayPicker = (sel, field) => '<div class="day-picker-grid">' + Array.from({length:31},(_,i)=>i+1).map(d=>`<button class="day-pick-cell num ${sel===d?'selected':''}" onclick="state.addForm.${field}=${d};renderAddDebtBody()">${d}</button>`).join('') + '</div>';
+  document.getElementById('addDebtBody').innerHTML = `
+    <div class="form-section"><div class="form-sec-title"><span>基本信息 · 选择机构</span></div><div class="bank-picker-grid">${bankGrid}</div><div class="form-row"><label>${isCC ? '信用卡名称' : '贷款名称'}</label><input class="form-input" value="${f.title}" placeholder="${instMap[f.inst].tag}${f.mode}" oninput="state.addForm.title=this.value" /></div><div class="form-row" style="margin-top:8px"><label>卡片底色搭配</label><div style="display:flex;gap:7px">${bgSwatches}</div></div></div>
+    <div class="form-section"><div class="form-sec-title"><span>${isCC ? '额度与账单' : '贷款信息'}</span></div>${!isCC ? `<div class="form-row"><label>贷款年化利率 (%)</label><input class="form-input num" type="number" step="0.1" value="${f.rate}" oninput="state.addForm.rate=this.value" /></div>` : ''}<div class="form-row"><label>${isCC ? '信用总额度 (元)' : '贷款总额 (元)'}</label><input class="form-input num" type="number" value="${f.granted}" placeholder="100000" oninput="state.addForm.granted=this.value" /></div><div class="form-row"><label>${isCC ? '当前已用/欠款 (元)' : (isInst ? '剩余待还本金 (元)' : '剩余总本息 (元)')}</label><input class="form-input num" type="number" value="${f.remain}" placeholder="50000" oninput="state.addForm.remain=this.value" /></div><div class="form-row"><label>${isCC ? '本期应还 (元)' : (isInst ? '每期应还 (元)' : '每期利息应还 (元)')}</label><input class="form-input num" type="number" value="${f.monthly}" placeholder="${isInst ? '3200' : '350'}" oninput="state.addForm.monthly=this.value" /></div></div>
+    ${isInst ? `<div class="form-section"><div class="form-sec-title"><span>还款进度</span><span style="color:var(--amber)">自动计算剩余期数</span></div><div class="form-row"><label>总期数 (期)</label><input class="form-input num" type="number" value="${f.totalP}" oninput="state.addForm.totalP=this.value;renderAddDebtBody()" /></div><div class="form-row"><label>已还期数 (期)</label><input class="form-input num" type="number" value="${f.paidP}" oninput="state.addForm.paidP=this.value;renderAddDebtBody()" /></div><div class="form-row"><label>剩余期数</label><span class="num" style="font-weight:700;color:var(--amber)">${remP} 期</span></div></div>` : ''}
+    <div class="form-section"><div class="form-sec-title"><span>每月还款日（点选日历）</span><span style="color:var(--amber)">每月 ${f.repayDay} 日</span></div>${dayPicker(f.repayDay, 'repayDay')}${isCC ? `<div class="form-sec-title" style="margin-top:12px"><span>每月账单日（点选日历）</span><span style="color:var(--amber)">每月 ${f.stmtDay} 日</span></div>${dayPicker(f.stmtDay, 'stmtDay')}` : ''}${isInst ? `<div class="form-row" style="margin-top:12px"><label>放款日期</label><input class="form-input num" type="date" value="${f.disburseDate}" oninput="state.addForm.disburseDate=this.value" /></div>` : ''}${!isCC && !isInst ? `<div class="form-row" style="margin-top:12px"><label>最后还款时间</label><input class="form-input num" type="date" value="${f.maturityDate}" oninput="state.addForm.maturityDate=this.value" /></div>` : ''}</div>
+    <button class="cta-full" onclick="saveNewDebt()">保存这笔${f.mode}</button>`;
+}
+function saveNewDebt() {
+  const f = state.addForm;
+  state.debts.push({ id: Date.now(), inst: f.inst, cardBg: f.cardBg, title: f.title.trim() || (instMap[f.inst].tag + f.mode), cat: f.mode, granted: parseFloat(f.granted) || 50000, remain: parseFloat(f.remain) || 20000, monthly: parseFloat(f.monthly) || 1500, rate: parseFloat(f.rate) || 3.6, totalP: parseInt(f.totalP) || 12, paidP: parseInt(f.paidP) || 0, repayDay: f.repayDay, stmtDay: f.mode === '信用卡' ? f.stmtDay : undefined, disburseDate: f.disburseDate, maturityDate: f.maturityDate, paid: false });
+  f.title = ''; saveState(); closeModal('addDebtSheet'); render();
+}
+
+function render() {
+  applyTheme();
+  renderTopBar();
+  const el = document.getElementById('screenScroll');
+  if (state.tab === 'overview') el.innerHTML = renderOverview();
+  else if (state.tab === 'credit') el.innerHTML = renderCreditCards();
+  else el.innerHTML = renderLoans();
+  document.querySelectorAll('#bottomNav .nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+}
+function switchTab(t) { state.tab = t; state.openSwatchId = null; render(); document.getElementById('screenScroll').scrollTop = 0; }
+function setLoanSubTab(t) { state.loanSubTab = t; state.openSwatchId = null; render(); }
+function selectCalDay(mode, d) { if (mode === 'repay') state.repaySelectedDay = d; else state.stmtSelectedDay = d; render(); }
+function shiftMonth(mode, delta) {
+  let y = mode === 'repay' ? state.repayYear : state.stmtYear;
+  let m = (mode === 'repay' ? state.repayMonth : state.stmtMonth) + delta;
+  if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+  if (mode === 'repay') { state.repayYear = y; state.repayMonth = m; state.repaySelectedDay = 1; }
+  else { state.stmtYear = y; state.stmtMonth = m; state.stmtSelectedDay = 1; }
+  render();
+}
+function openCashModal() { document.getElementById('cashInput').value = state.remainingCash; document.getElementById('cashSheet').classList.add('open'); }
+function saveCash() { const v = parseFloat(document.getElementById('cashInput').value); if (!isNaN(v) && v >= 0) { state.remainingCash = v; saveState(); } closeModal('cashSheet'); render(); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('#bottomNav .nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.getElementById('fabDaily').addEventListener('click', openDailyModal);
+loadState();
+render();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
