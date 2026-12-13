@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qingzhang-pwa-v8';
+const CACHE_NAME = 'qingzhang-pwa-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -22,19 +22,17 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-first so online updates show immediately; falls back to cache when offline
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
