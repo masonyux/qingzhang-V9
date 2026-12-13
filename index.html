@@ -204,6 +204,29 @@
   .card-swatch-row {
     margin-top: 9px; padding-top: 9px; border-top: 1px dashed rgba(255,255,255,0.16);
   }
+  .bg-luxury-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+  .bg-luxury-chip {
+    border: none;
+    border-radius: 10px;
+    padding: 6px 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #F8E7C8;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bg-luxury-chip.active {
+    outline: 2px solid var(--amber);
+    outline-offset: 1px;
+  }
   .custom-bg-controls {
     display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
   }
@@ -554,6 +577,26 @@ const MOZE_INCOME_CATS = [
   { id: 'other_in', name: '其他收入', short: '他', color: '#566573' },
 ];
 
+// 15 款类黑金高端卡片底色方案（基于 ui-ux-pro-max Luxury/Fintech 暗黑鎏金体系，无描边）
+const BLACK_GOLD_THEMES = [
+  { id: 'bg_obsidian', name: '曜石黑金', bg: 'linear-gradient(135deg, #161310 0%, #2C2318 52%, #110F0D 100%)', dot: '#C59B5F' },
+  { id: 'bg_champagne', name: '香槟流金', bg: 'linear-gradient(135deg, #241D14 0%, #3F311D 52%, #1A140D 100%)', dot: '#D8B372' },
+  { id: 'bg_bronze', name: '古铜鎏金', bg: 'linear-gradient(135deg, #221711 0%, #3C281C 52%, #170F0B 100%)', dot: '#B87D52' },
+  { id: 'bg_rosegold', name: '玫瑰黑金', bg: 'linear-gradient(135deg, #241619 0%, #3E252B 52%, #180F11 100%)', dot: '#C88A92' },
+  { id: 'bg_titanium', name: '钛灰铂金', bg: 'linear-gradient(135deg, #1B1D21 0%, #32363F 52%, #131518 100%)', dot: '#9BA3AF' },
+  { id: 'bg_navy', name: '深海蓝金', bg: 'linear-gradient(135deg, #0F172A 0%, #1E2F50 52%, #0A101E 100%)', dot: '#6B8CC7' },
+  { id: 'bg_indigo', name: '星夜靛金', bg: 'linear-gradient(135deg, #14182B 0%, #262E4E 52%, #0E1120 100%)', dot: '#7B89C9' },
+  { id: 'bg_jade', name: '墨玉翠金', bg: 'linear-gradient(135deg, #0F1F1B 0%, #1C3931 52%, #0A1512 100%)', dot: '#5CA68F' },
+  { id: 'bg_pine', name: '松柏黛金', bg: 'linear-gradient(135deg, #14211D 0%, #233A32 52%, #0E1714 100%)', dot: '#6FA08E' },
+  { id: 'bg_burgundy', name: '勃艮第金', bg: 'linear-gradient(135deg, #261116 0%, #441E27 52%, #190B0E 100%)', dot: '#B56372' },
+  { id: 'bg_crimson', name: '暗红绯金', bg: 'linear-gradient(135deg, #281414 0%, #462121 52%, #1B0D0D 100%)', dot: '#C06C6C' },
+  { id: 'bg_amethyst', name: '紫晶黑金', bg: 'linear-gradient(135deg, #1D1426 0%, #352346 52%, #130D1A 100%)', dot: '#9E7BC2' },
+  { id: 'bg_espresso', name: '焦糖咖金', bg: 'linear-gradient(135deg, #241B14 0%, #3E2F21 52%, #18120D 100%)', dot: '#B88B62' },
+  { id: 'bg_teal', name: '青岚钢金', bg: 'linear-gradient(135deg, #111E24 0%, #1F3742 52%, #0B1418 100%)', dot: '#6297A8' },
+  { id: 'bg_carbon', name: '炭银极黑', bg: 'linear-gradient(135deg, #0E0E10 0%, #222328 52%, #09090B 100%)', dot: '#71717A' },
+];
+const blackGoldMap = Object.fromEntries(BLACK_GOLD_THEMES.map(t => [t.id, t]));
+
 const fmt = (v) => '¥' + Math.round(v).toLocaleString('zh-CN');
 const fmtCompact = (v) => Math.abs(v) >= 10000 ? `¥${(v/10000).toFixed(2)}万` : fmt(v);
 function morandiPill(instId, full = false) {
@@ -561,7 +604,7 @@ function morandiPill(instId, full = false) {
   return `<span class="morandi-pill" style="background:${i.color}">${full ? i.name : i.tag}</span>`;
 }
 function isColoredCardBg(card) {
-  return !!(card.customColor || card.customImage);
+  return !!(card.bgTheme || card.customColor || card.customImage);
 }
 function cardBgInlineStyle(card) {
   if (card.customImage) {
@@ -569,6 +612,9 @@ function cardBgInlineStyle(card) {
   }
   if (card.customColor) {
     return `background:linear-gradient(145deg, ${card.customColor}E8, ${card.customColor}A8);border:none;`;
+  }
+  if (card.bgTheme && blackGoldMap[card.bgTheme]) {
+    return `background:${blackGoldMap[card.bgTheme].bg};border:none;`;
   }
   return `background:var(--surface);border:none;`;
 }
@@ -639,25 +685,25 @@ const state = {
     repayDay: 15, stmtDay: 5, disburseDate: '2025-11-15', maturityDate: '2027-06-21',
   },
   debts: [
-    { id: 1, inst: 'cmb', cardBg: 'rose', title: '招行闪电贷', cat: '分期贷款', granted: 120000, remain: 78500, monthly: 3680, rate: 3.6, totalP: 36, paidP: 13, repayDay: 15, disburseDate: '2025-11-15', paid: false },
-    { id: 2, inst: 'douyin', cardBg: 'default', title: '抖音放心借分期', cat: '分期贷款', granted: 30000, remain: 16800, monthly: 2680, rate: 7.2, totalP: 12, paidP: 5, repayDay: 16, disburseDate: '2026-07-16', paid: false },
-    { id: 3, inst: 'pab', cardBg: 'amber', title: '平安新一贷', cat: '分期贷款', granted: 80000, remain: 51200, monthly: 2540, rate: 4.8, totalP: 36, paidP: 14, repayDay: 18, disburseDate: '2025-10-18', paid: false },
-    { id: 4, inst: 'nfb', cardBg: 'jade', title: '南银法巴消费分期', cat: '分期贷款', granted: 50000, remain: 32000, monthly: 2260, rate: 5.4, totalP: 24, paidP: 9, repayDay: 20, disburseDate: '2026-03-20', paid: false },
-    { id: 5, inst: 'xwbank', cardBg: 'navy', title: '新网好人贷', cat: '分期贷款', granted: 40000, remain: 24500, monthly: 1850, rate: 6.2, totalP: 24, paidP: 10, repayDay: 22, disburseDate: '2026-02-22', paid: false },
-    { id: 6, inst: 'mucfc', cardBg: 'default', title: '招联好期贷', cat: '分期贷款', granted: 35000, remain: 19200, monthly: 1640, rate: 6.8, totalP: 24, paidP: 11, repayDay: 25, disburseDate: '2026-01-25', paid: false },
+    { id: 1, inst: 'cmb', bgTheme: 'bg_burgundy', title: '招行闪电贷', cat: '分期贷款', granted: 120000, remain: 78500, monthly: 3680, rate: 3.6, totalP: 36, paidP: 13, repayDay: 15, disburseDate: '2025-11-15', paid: false },
+    { id: 2, inst: 'douyin', bgTheme: 'bg_carbon', title: '抖音放心借分期', cat: '分期贷款', granted: 30000, remain: 16800, monthly: 2680, rate: 7.2, totalP: 12, paidP: 5, repayDay: 16, disburseDate: '2026-07-16', paid: false },
+    { id: 3, inst: 'pab', bgTheme: 'bg_bronze', title: '平安新一贷', cat: '分期贷款', granted: 80000, remain: 51200, monthly: 2540, rate: 4.8, totalP: 36, paidP: 14, repayDay: 18, disburseDate: '2025-10-18', paid: false },
+    { id: 4, inst: 'nfb', bgTheme: 'bg_jade', title: '南银法巴消费分期', cat: '分期贷款', granted: 50000, remain: 32000, monthly: 2260, rate: 5.4, totalP: 24, paidP: 9, repayDay: 20, disburseDate: '2026-03-20', paid: false },
+    { id: 5, inst: 'xwbank', bgTheme: 'bg_teal', title: '新网好人贷', cat: '分期贷款', granted: 40000, remain: 24500, monthly: 1850, rate: 6.2, totalP: 24, paidP: 10, repayDay: 22, disburseDate: '2026-02-22', paid: false },
+    { id: 6, inst: 'mucfc', bgTheme: 'bg_indigo', title: '招联好期贷', cat: '分期贷款', granted: 35000, remain: 19200, monthly: 1640, rate: 6.8, totalP: 24, paidP: 11, repayDay: 25, disburseDate: '2026-01-25', paid: false },
 
-    { id: 7, inst: 'hzbank', cardBg: 'navy', title: '杭州银行公鸡贷', cat: '先息后本贷款', granted: 100000, remain: 101650, monthly: 330, rate: 3.96, totalP: 12, paidP: 7, repayDay: 19, maturityDate: '2027-01-19', paid: false },
-    { id: 8, inst: 'ccb', cardBg: 'amber', title: '建行建易贷', cat: '先息后本贷款', granted: 150000, remain: 153400, monthly: 425, rate: 3.4, totalP: 12, paidP: 4, repayDay: 21, maturityDate: '2027-08-21', paid: false },
-    { id: 9, inst: 'hsb', cardBg: 'rose', title: '徽商银行徽享贷', cat: '先息后本贷款', granted: 80000, remain: 81920, monthly: 280, rate: 4.2, totalP: 12, paidP: 5, repayDay: 26, maturityDate: '2027-07-26', paid: false },
+    { id: 7, inst: 'hzbank', bgTheme: 'bg_navy', title: '杭州银行公鸡贷', cat: '先息后本贷款', granted: 100000, remain: 101650, monthly: 330, rate: 3.96, totalP: 12, paidP: 7, repayDay: 19, maturityDate: '2027-01-19', paid: false },
+    { id: 8, inst: 'ccb', bgTheme: 'bg_obsidian', title: '建行建易贷', cat: '先息后本贷款', granted: 150000, remain: 153400, monthly: 425, rate: 3.4, totalP: 12, paidP: 4, repayDay: 21, maturityDate: '2027-08-21', paid: false },
+    { id: 9, inst: 'hsb', bgTheme: 'bg_crimson', title: '徽商银行徽享贷', cat: '先息后本贷款', granted: 80000, remain: 81920, monthly: 280, rate: 4.2, totalP: 12, paidP: 5, repayDay: 26, maturityDate: '2027-07-26', paid: false },
 
     // 信用卡：农行13日还款，广发13日出账单（展示两个日历当日均暗红无描边提醒）
-    { id: 10, inst: 'abc', cardBg: 'jade', title: '农行精粹白信用卡', cat: '信用卡', granted: 50000, remain: 4200, monthly: 4200, repayDay: 13, stmtDay: 20, paid: false },
-    { id: 11, inst: 'jdbaitiao', cardBg: 'rose', title: '京东白条', cat: '信用卡', granted: 25000, remain: 1850, monthly: 1850, repayDay: 14, stmtDay: 6, paid: false },
-    { id: 12, inst: 'cgb', cardBg: 'default', title: '广发鼎极信用卡', cat: '信用卡', granted: 55000, remain: 5100, monthly: 5100, repayDay: 17, stmtDay: 13, paid: false },
-    { id: 13, inst: 'ceb', cardBg: 'plum', title: '光大孝心白信用卡', cat: '信用卡', granted: 48000, remain: 3600, monthly: 3600, repayDay: 19, stmtDay: 1, paid: false },
-    { id: 14, inst: 'cmbc', cardBg: 'jade', title: '民生标白信用卡', cat: '信用卡', granted: 45000, remain: 2900, monthly: 2900, repayDay: 23, stmtDay: 5, paid: false },
-    { id: 15, inst: 'cmb', cardBg: 'amber', title: '招行经典白信用卡', cat: '信用卡', granted: 100000, remain: 12400, monthly: 12400, repayDay: 25, stmtDay: 7, paid: false },
-    { id: 16, inst: 'bocom', cardBg: 'navy', title: '交行白麒麟信用卡', cat: '信用卡', granted: 65000, remain: 6800, monthly: 6800, repayDay: 28, stmtDay: 3, paid: false },
+    { id: 10, inst: 'abc', bgTheme: 'bg_jade', title: '农行精粹白信用卡', cat: '信用卡', granted: 50000, remain: 4200, monthly: 4200, repayDay: 13, stmtDay: 20, paid: false },
+    { id: 11, inst: 'jdbaitiao', bgTheme: 'bg_rosegold', title: '京东白条', cat: '信用卡', granted: 25000, remain: 1850, monthly: 1850, repayDay: 14, stmtDay: 6, paid: false },
+    { id: 12, inst: 'cgb', bgTheme: 'bg_crimson', title: '广发鼎极信用卡', cat: '信用卡', granted: 55000, remain: 5100, monthly: 5100, repayDay: 17, stmtDay: 13, paid: false },
+    { id: 13, inst: 'ceb', bgTheme: 'bg_amethyst', title: '光大孝心白信用卡', cat: '信用卡', granted: 48000, remain: 3600, monthly: 3600, repayDay: 19, stmtDay: 1, paid: false },
+    { id: 14, inst: 'cmbc', bgTheme: 'bg_pine', title: '民生标白信用卡', cat: '信用卡', granted: 45000, remain: 2900, monthly: 2900, repayDay: 23, stmtDay: 5, paid: false },
+    { id: 15, inst: 'cmb', bgTheme: 'bg_champagne', title: '招行经典白信用卡', cat: '信用卡', granted: 100000, remain: 12400, monthly: 12400, repayDay: 25, stmtDay: 7, paid: false },
+    { id: 16, inst: 'bocom', bgTheme: 'bg_navy', title: '交行白麒麟信用卡', cat: '信用卡', granted: 65000, remain: 6800, monthly: 6800, repayDay: 28, stmtDay: 3, paid: false },
   ]
 };
 
@@ -735,21 +781,25 @@ function getSorted(cat) {
   });
 }
 function togglePaid(id) { const item = state.debts.find(d => d.id === id); if (item) { item.paid = !item.paid; saveState(); render(); } }
+function setCardBlackGold(id, themeId) {
+  const item = state.debts.find(d => d.id === id);
+  if (item) { item.bgTheme = themeId; item.customColor = ''; item.customImage = ''; saveState(); render(); }
+}
 function setCardCustomColor(id, hex) {
   const item = state.debts.find(d => d.id === id);
-  if (item) { item.customColor = hex; item.customImage = ''; saveState(); render(); }
+  if (item) { item.customColor = hex; item.bgTheme = ''; item.customImage = ''; saveState(); render(); }
 }
 function uploadCardImage(id, input) {
   const file = input.files && input.files[0];
   if (!file) return;
   compressImageFile(file, (dataUrl) => {
     const item = state.debts.find(d => d.id === id);
-    if (item) { item.customImage = dataUrl; item.customColor = ''; saveState(); render(); }
+    if (item) { item.customImage = dataUrl; item.bgTheme = ''; item.customColor = ''; saveState(); render(); }
   });
 }
 function resetCardBg(id) {
   const item = state.debts.find(d => d.id === id);
-  if (item) { item.customColor = ''; item.customImage = ''; saveState(); render(); }
+  if (item) { item.bgTheme = ''; item.customColor = ''; item.customImage = ''; saveState(); render(); }
 }
 function deleteDailyRecord(id) {
   state.dailyRecords = state.dailyRecords.filter(r => r.id !== id);
@@ -763,6 +813,10 @@ function cardSwatchHTML(item) {
   const curColor = item.customColor || '#3B5978';
   return `
     <div class="card-swatch-row">
+      <div style="font-size:10.5px;color:rgba(255,255,255,0.72);margin-bottom:6px">类黑金高端 15 色（无描边）</div>
+      <div class="bg-luxury-grid">
+        ${BLACK_GOLD_THEMES.map(t => `<button class="bg-luxury-chip ${item.bgTheme===t.id?'active':''}" style="background:${t.bg}" onclick="setCardBlackGold(${item.id}, '${t.id}')">${t.name}</button>`).join('')}
+      </div>
       <div class="custom-bg-controls">
         <label class="color-pick-label">
           <input type="color" value="${curColor}" onchange="setCardCustomColor(${item.id}, this.value)" />
@@ -772,7 +826,7 @@ function cardSwatchHTML(item) {
           <span>🖼 上传背景图</span>
           <input type="file" accept="image/*" style="display:none" onchange="uploadCardImage(${item.id}, this)" />
         </label>
-        ${(item.customColor || item.customImage) ? `<button class="pill-btn amber-soft" style="padding:4px 8px;font-size:10.5px" onclick="resetCardBg(${item.id})">恢复默认</button>` : ''}
+        ${(item.bgTheme || item.customColor || item.customImage) ? `<button class="pill-btn amber-soft" style="padding:4px 8px;font-size:10.5px" onclick="resetCardBg(${item.id})">恢复默认</button>` : ''}
         <button class="pill-btn danger-soft" style="margin-left:auto;padding:4px 8px;font-size:10.5px" onclick="deleteDebt(${item.id})">删除</button>
       </div>
     </div>`;
@@ -1401,7 +1455,7 @@ function renderStatsTab() {
 function openAddDebtModal(mode) {
   state.editingDebtId = null;
   state.addForm = {
-    mode, inst: 'cmb', customColor: '', customImage: '', title: '', rate: '3.6',
+    mode, inst: 'cmb', bgTheme: 'bg_obsidian', customColor: '', customImage: '', title: '', rate: '3.6',
     granted: '', remain: '', monthly: '', totalP: '36', paidP: '0',
     repayDay: 15, stmtDay: 5, disburseDate: `${CURRENT_YEAR}-${String(CURRENT_MONTH).padStart(2,'0')}-${String(CURRENT_DAY).padStart(2,'0')}`,
     maturityDate: `${CURRENT_YEAR + 1}-${String(CURRENT_MONTH).padStart(2,'0')}-${String(CURRENT_DAY).padStart(2,'0')}`
@@ -1417,6 +1471,7 @@ function openEditDebtModal(id) {
   state.addForm = {
     mode: item.cat,
     inst: item.inst,
+    bgTheme: item.bgTheme || '',
     customColor: item.customColor || '',
     customImage: item.customImage || '',
     title: item.title,
@@ -1440,6 +1495,7 @@ function handleFormImageUpload(input) {
   if (!file) return;
   compressImageFile(file, (dataUrl) => {
     state.addForm.customImage = dataUrl;
+    state.addForm.bgTheme = '';
     state.addForm.customColor = '';
     renderAddDebtBody();
   });
@@ -1457,17 +1513,20 @@ function renderAddDebtBody() {
     </div>`;
   const bgSwatches = `
     <div style="margin-top:10px">
-      <div style="font-size:12px;color:var(--text-2);margin-bottom:8px">自定义卡片背景（自由调色或上传背景图，无描边）</div>
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:7px">类黑金高端 15 色（或自由调色 / 上传背景图）</div>
+      <div class="bg-luxury-grid">
+        ${BLACK_GOLD_THEMES.map(t => `<button class="bg-luxury-chip ${f.bgTheme===t.id?'active':''}" style="background:${t.bg}" onclick="state.addForm.bgTheme='${t.id}';state.addForm.customColor='';state.addForm.customImage='';renderAddDebtBody()">${t.name}</button>`).join('')}
+      </div>
       <div class="custom-bg-controls">
         <label class="color-pick-label">
-          <input type="color" value="${f.customColor || '#3B5978'}" onchange="state.addForm.customColor=this.value;state.addForm.customImage='';renderAddDebtBody()" />
+          <input type="color" value="${f.customColor || '#3B5978'}" onchange="state.addForm.customColor=this.value;state.addForm.bgTheme='';state.addForm.customImage='';renderAddDebtBody()" />
           <span>${f.customColor ? '已选 ' + f.customColor : '自由调色'}</span>
         </label>
         <label class="color-pick-label">
           <span>${f.customImage ? '🖼 已选背景图（重选）' : '🖼 上传背景图'}</span>
           <input type="file" accept="image/*" style="display:none" onchange="handleFormImageUpload(this)" />
         </label>
-        ${(f.customColor || f.customImage) ? `<button class="pill-btn amber-soft" onclick="state.addForm.customColor='';state.addForm.customImage='';renderAddDebtBody()">恢复默认</button>` : ''}
+        ${(f.bgTheme || f.customColor || f.customImage) ? `<button class="pill-btn amber-soft" onclick="state.addForm.bgTheme='';state.addForm.customColor='';state.addForm.customImage='';renderAddDebtBody()">恢复默认</button>` : ''}
       </div>
     </div>`;
   const dayPicker = (sel, field) => '<div class="day-picker-grid">' + Array.from({length:31},(_,i)=>i+1).map(d=>`<button class="day-pick-cell num ${sel===d?'selected':''}" onclick="state.addForm.${field}=${d};renderAddDebtBody()">${d}</button>`).join('') + '</div>';
@@ -1482,7 +1541,7 @@ function renderAddDebtBody() {
 function saveNewDebt() {
   const f = state.addForm;
   const payload = {
-    inst: f.inst, customColor: f.customColor || '', customImage: f.customImage || '', title: f.title.trim() || (instMap[f.inst].tag + f.mode), cat: f.mode,
+    inst: f.inst, bgTheme: f.bgTheme || '', customColor: f.customColor || '', customImage: f.customImage || '', title: f.title.trim() || (instMap[f.inst].tag + f.mode), cat: f.mode,
     granted: parseFloat(f.granted) || 0, remain: parseFloat(f.remain) || 0, monthly: parseFloat(f.monthly) || 0,
     rate: parseFloat(f.rate) || 0, totalP: parseInt(f.totalP) || 12, paidP: parseInt(f.paidP) || 0,
     repayDay: f.repayDay, stmtDay: f.mode === '信用卡' ? f.stmtDay : undefined,
