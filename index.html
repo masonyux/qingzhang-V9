@@ -165,11 +165,11 @@
   }
 
   .bento-card {
-    background: var(--surface); border: 1px solid var(--border);
+    background: var(--surface); border: none;
     border-radius: 22px; padding: 15px; margin-bottom: 13px;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    transition: background 0.2s ease;
   }
-  .bento-card.warm { border-color: var(--border-warm); }
+  .bento-card.warm { border: none; }
 
   .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
   .morandi-pill {
@@ -218,19 +218,20 @@
   }
   .swatch-chip {
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 4px 8px; border-radius: 999px;
-    border: 1.5px solid rgba(255,255,255,0.22);
+    padding: 4px 9px; border-radius: 999px;
+    border: none;
     font-size: 10.5px; font-weight: 600; color: #FFFFFF;
     cursor: pointer;
   }
-  .swatch-chip.active { border-color: #FFFFFF; box-shadow: 0 0 0 2px var(--amber); }
+  .swatch-chip.active { outline: 2px solid var(--amber); outline-offset: 1px; }
   .bento-card.colored-card { color: #FFFFFF; }
   .bento-card.colored-card .info-cell-lbl,
-  .bento-card.colored-card .sub-tile-lbl { color: rgba(255,255,255,0.75) !important; }
+  .bento-card.colored-card .sub-tile-lbl { color: rgba(255,255,255,0.78) !important; }
   .bento-card.colored-card .info-cell-val { color: #FFFFFF; }
   .bento-card.colored-card .sub-tile { background: rgba(0,0,0,0.22); }
-  .bento-card.colored-card .progress-track { background: rgba(255,255,255,0.18); }
+  .bento-card.colored-card .progress-track { background: rgba(255,255,255,0.20); }
   .bento-card.colored-card .info-grid { border-top-color: rgba(255,255,255,0.16); }
+  .bento-card.colored-card .edit-card-btn { background: rgba(255,255,255,0.22) !important; color: #FFFFFF !important; }
   .swatch-dot {
     width: 18px; height: 18px; border-radius: 50%;
     border: 1.5px solid rgba(255,255,255,0.22); cursor: pointer;
@@ -603,7 +604,7 @@ function isColoredCardBg(presetId) {
 function cardBgInlineStyle(presetId) {
   const p = bgPresetMap[presetId] || CARD_BG_PRESETS[0];
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-  return `background:${isLight ? p.lightBg : p.darkBg};border-color:${isLight ? p.lightBorder : p.darkBorder};`;
+  return `background:${isLight ? p.lightBg : p.darkBg};border:none;`;
 }
 
 const STORAGE_KEY = 'qingfan_debt_pwa_v4';
@@ -625,7 +626,7 @@ const state = {
   repayYear: CURRENT_YEAR, repayMonth: CURRENT_MONTH, repaySelectedDay: CURRENT_DAY,
   stmtYear: CURRENT_YEAR, stmtMonth: CURRENT_MONTH, stmtSelectedDay: CURRENT_DAY,
   openSwatchId: null,
-  swatchGroup: 'morandi',   // base | morandi | official
+  swatchGroup: 'official',  // official | morandi | base
   editingDebtId: null,
   calcPrincipal: 78500, calcRate: 3.6, calcPeriods: 23, calcPrepay: 20000, calcMode: 'reduce',
   dailyType: 'expense',
@@ -761,8 +762,8 @@ function cardSwatchHTML(item) {
     <div class="card-swatch-row">
       <div class="swatch-group-tabs">
         <div style="display:flex;gap:5px">
-          <button class="swatch-tab-btn ${state.swatchGroup==='morandi'?'active':''}" onclick="state.swatchGroup='morandi';render()">莫兰迪15色</button>
           <button class="swatch-tab-btn ${state.swatchGroup==='official'?'active':''}" onclick="state.swatchGroup='official';render()">官方15色</button>
+          <button class="swatch-tab-btn ${state.swatchGroup==='morandi'?'active':''}" onclick="state.swatchGroup='morandi';render()">莫兰迪15色</button>
           <button class="swatch-tab-btn ${state.swatchGroup==='base'?'active':''}" onclick="state.swatchGroup='base';render()">基础暗调</button>
         </div>
         <button class="pill-btn danger-soft" style="padding:3px 8px;font-size:10px" onclick="deleteDebt(${item.id})">删除</button>
@@ -968,16 +969,16 @@ function buildMonthlyLedgerCardHTML(monthIn, monthOut) {
     <div class="bento-card warm">
       <div class="card-head">
         <div>
-          <div class="card-label" style="color:var(--amber)">● 月度收支统计（12月）</div>
-          <div style="font-size:11px;color:var(--text-2);margin-top:2px">关联「+」MOZE 分类记账 · 支持固定收支</div>
+          <div class="card-label" style="color:var(--amber)">● 月底收支统计（${CURRENT_MONTH}月）</div>
+          <div style="font-size:11px;color:var(--text-2);margin-top:2px">关联「+」MOZE 每日记账 · 自动汇总月底结余</div>
         </div>
         <button class="pill-btn amber-solid" onclick="openDailyModal()">+ 记一笔</button>
       </div>
 
       <div class="sub-grid-3" style="margin-top:4px">
-        <div class="sub-tile"><div class="sub-tile-lbl">本月收入</div><div class="sub-tile-val num" style="color:var(--emerald-soft);font-size:13.5px">+${fmt(monthIn)}</div></div>
-        <div class="sub-tile"><div class="sub-tile-lbl">本月支出</div><div class="sub-tile-val num" style="color:var(--danger);font-size:13.5px">-${fmt(monthOut)}</div></div>
-        <div class="sub-tile"><div class="sub-tile-lbl">本月结余</div><div class="sub-tile-val num" style="font-size:13.5px">${net >= 0 ? '+' : ''}${fmt(net)}</div></div>
+        <div class="sub-tile"><div class="sub-tile-lbl">本月总收入</div><div class="sub-tile-val num" style="color:var(--emerald-soft);font-size:13.5px">+${fmt(monthIn)}</div></div>
+        <div class="sub-tile"><div class="sub-tile-lbl">本月总支出</div><div class="sub-tile-val num" style="color:var(--danger);font-size:13.5px">-${fmt(monthOut)}</div></div>
+        <div class="sub-tile"><div class="sub-tile-lbl">月底净结余</div><div class="sub-tile-val num" style="font-size:13.5px">${net >= 0 ? '+' : ''}${fmt(net)}</div></div>
       </div>
 
       ${topCats.length ? `
@@ -1125,7 +1126,7 @@ function renderCreditCards() {
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span style="font-size:11px;color:var(--text-3)">账单日 每月${d.stmtDay}日 · 还款日 每月${d.repayDay}日</span>
             <div style="display:flex;align-items:center;gap:6px">
-              <button class="pill-btn" style="background:rgba(255,255,255,0.08);color:var(--text-1)" onclick="openEditDebtModal(${d.id})">编辑</button>
+              <button class="pill-btn edit-card-btn" style="background:rgba(255,255,255,0.12);color:var(--text-1)" onclick="openEditDebtModal(${d.id})">编辑</button>
               <button class="pill-btn ${d.paid ? 'emerald-soft' : 'amber-soft'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
             </div>
           </div>
@@ -1192,7 +1193,7 @@ function renderLoans() {
             <div style="display:flex;justify-content:space-between;align-items:center">
               <span style="font-size:11px;color:var(--text-3)">每月${d.repayDay}日还 · 放款 ${d.disburseDate || '—'}</span>
               <div style="display:flex;align-items:center;gap:6px">
-                <button class="pill-btn" style="background:rgba(255,255,255,0.08);color:var(--text-1)" onclick="openEditDebtModal(${d.id})">编辑</button>
+                <button class="pill-btn edit-card-btn" style="background:rgba(255,255,255,0.12);color:var(--text-1)" onclick="openEditDebtModal(${d.id})">编辑</button>
                 <button class="pill-btn ${d.paid ? 'emerald-soft' : 'amber-soft'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
               </div>
             </div>
@@ -1218,7 +1219,7 @@ function renderLoans() {
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding-top:9px;border-top:1px solid var(--border)">
               <span style="font-size:11px;color:var(--text-3)">每月付息日：每月 ${d.repayDay} 日</span>
               <div style="display:flex;align-items:center;gap:6px">
-                <button class="pill-btn" style="background:rgba(255,255,255,0.08);color:var(--text-1)" onclick="openEditDebtModal(${d.id})">编辑</button>
+                <button class="pill-btn edit-card-btn" style="background:rgba(255,255,255,0.12);color:var(--text-1)" onclick="openEditDebtModal(${d.id})">编辑</button>
                 <button class="pill-btn ${d.paid ? 'emerald-soft' : 'amber-soft'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 本月已付息' : '标已付息'}</button>
               </div>
             </div>
@@ -1403,15 +1404,21 @@ function renderAddDebtBody() {
   const f = state.addForm;
   const isCC = f.mode === '信用卡', isInst = f.mode === '分期贷款';
   const remP = Math.max(0, (parseInt(f.totalP) || 0) - (parseInt(f.paidP) || 0));
-  const bankGrid = INSTITUTIONS.map(i => `<button class="bank-pick-btn" style="${i.id===f.inst?`background:${i.color};border-color:${i.color};color:#fff;`:''}" onclick="state.addForm.inst='${i.id}';renderAddDebtBody()">${i.tag}</button>`).join('');
+  const bankSelectHTML = `
+    <div class="form-row">
+      <label>银行 / 机构</label>
+      <select class="form-input" style="text-align-last:right" onchange="state.addForm.inst=this.value;renderAddDebtBody()">
+        ${INSTITUTIONS.map(i => `<option value="${i.id}" ${i.id===f.inst?'selected':''}>${i.name}（${i.tag}）</option>`).join('')}
+      </select>
+    </div>`;
   const swatchList = CARD_BG_PRESETS.filter(p => p.group === state.swatchGroup);
   const bgSwatches = `
     <div style="margin-top:10px">
       <div class="swatch-group-tabs">
-        <span style="font-size:12px;color:var(--text-2)">卡片底色搭配</span>
+        <span style="font-size:12px;color:var(--text-2)">卡片底色（无描边）</span>
         <div style="display:flex;gap:5px">
-          <button class="swatch-tab-btn ${state.swatchGroup==='morandi'?'active':''}" onclick="state.swatchGroup='morandi';renderAddDebtBody()">莫兰迪15色</button>
           <button class="swatch-tab-btn ${state.swatchGroup==='official'?'active':''}" onclick="state.swatchGroup='official';renderAddDebtBody()">官方15色</button>
+          <button class="swatch-tab-btn ${state.swatchGroup==='morandi'?'active':''}" onclick="state.swatchGroup='morandi';renderAddDebtBody()">莫兰迪15色</button>
           <button class="swatch-tab-btn ${state.swatchGroup==='base'?'active':''}" onclick="state.swatchGroup='base';renderAddDebtBody()">基础暗调</button>
         </div>
       </div>
@@ -1419,7 +1426,7 @@ function renderAddDebtBody() {
     </div>`;
   const dayPicker = (sel, field) => '<div class="day-picker-grid">' + Array.from({length:31},(_,i)=>i+1).map(d=>`<button class="day-pick-cell num ${sel===d?'selected':''}" onclick="state.addForm.${field}=${d};renderAddDebtBody()">${d}</button>`).join('') + '</div>';
   document.getElementById('addDebtBody').innerHTML = `
-    <div class="form-section"><div class="form-sec-title"><span>基本信息 · 选择机构</span></div><div class="bank-picker-grid">${bankGrid}</div><div class="form-row"><label>${isCC ? '信用卡名称' : '贷款名称'}</label><input class="form-input" value="${f.title}" placeholder="${instMap[f.inst].tag}${f.mode}" oninput="state.addForm.title=this.value" /></div>${bgSwatches}</div>
+    <div class="form-section"><div class="form-sec-title"><span>基本信息</span></div>${bankSelectHTML}<div class="form-row"><label>${isCC ? '信用卡名称' : '贷款名称'}</label><input class="form-input" value="${f.title}" placeholder="${instMap[f.inst].tag}${f.mode}" oninput="state.addForm.title=this.value" /></div>${bgSwatches}</div>
     <div class="form-section"><div class="form-sec-title"><span>${isCC ? '额度与账单' : '贷款信息'}</span></div>${!isCC ? `<div class="form-row"><label>贷款年化利率 (%)</label><input class="form-input num" type="number" step="0.1" value="${f.rate}" oninput="state.addForm.rate=this.value" /></div>` : ''}<div class="form-row"><label>${isCC ? '信用总额度 (元)' : '贷款总额 (元)'}</label><input class="form-input num" type="number" value="${f.granted}" placeholder="100000" oninput="state.addForm.granted=this.value" /></div><div class="form-row"><label>${isCC ? '当前已用/欠款 (元)' : (isInst ? '剩余待还本金 (元)' : '剩余总本息 (元)')}</label><input class="form-input num" type="number" value="${f.remain}" placeholder="50000" oninput="state.addForm.remain=this.value" /></div><div class="form-row"><label>${isCC ? '本期应还 (元)' : (isInst ? '每期应还 (元)' : '每期利息应还 (元)')}</label><input class="form-input num" type="number" value="${f.monthly}" placeholder="${isInst ? '3200' : '350'}" oninput="state.addForm.monthly=this.value" /></div></div>
     ${isInst ? `<div class="form-section"><div class="form-sec-title"><span>还款进度</span><span style="color:var(--amber)">自动计算剩余期数</span></div><div class="form-row"><label>总期数 (期)</label><input class="form-input num" type="number" value="${f.totalP}" oninput="state.addForm.totalP=this.value;renderAddDebtBody()" /></div><div class="form-row"><label>已还期数 (期)</label><input class="form-input num" type="number" value="${f.paidP}" oninput="state.addForm.paidP=this.value;renderAddDebtBody()" /></div><div class="form-row"><label>剩余期数</label><span class="num" style="font-weight:700;color:var(--amber)">${remP} 期</span></div></div>` : ''}
     <div class="form-section"><div class="form-sec-title"><span>每月还款日（点选日历）</span><span style="color:var(--amber)">每月 ${f.repayDay} 日</span></div>${dayPicker(f.repayDay, 'repayDay')}${isCC ? `<div class="form-sec-title" style="margin-top:12px"><span>每月账单日（点选日历）</span><span style="color:var(--amber)">每月 ${f.stmtDay} 日</span></div>${dayPicker(f.stmtDay, 'stmtDay')}` : ''}${isInst ? `<div class="form-row" style="margin-top:12px"><label>放款日期</label><input class="form-input num" type="date" value="${f.disburseDate}" oninput="state.addForm.disburseDate=this.value" /></div>` : ''}${!isCC && !isInst ? `<div class="form-row" style="margin-top:12px"><label>最后还款时间</label><input class="form-input num" type="date" value="${f.maturityDate}" oninput="state.addForm.maturityDate=this.value" /></div>` : ''}</div>
