@@ -13,56 +13,56 @@
 <style>
   :root, [data-theme="dark"] {
     --bg: #000000;
-    --surface: #161618;
-    --surface-el: #1E1E22;
-    --modal-bg: #141210;
-    --modal-card: #201D19;
-    --input-well: #12100E;
-    --amber: #E5A952;
-    --amber-bright: #F2C374;
-    --amber-ink: #1A140B;
-    --emerald: #10B981;
-    --emerald-soft: #34D399;
-    --danger: #F87171;
-    --dark-red: #7F1D1D;
-    --dark-red-card: #4D1316;
-    --cal-repay-bg: #101012;
-    --cal-stmt-bg: #1B1B1F;
-    --text-1: #F8FAFC;
-    --text-2: #9CA3AF;
-    --text-3: #6B7280;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-warm: rgba(229, 169, 82, 0.26);
-    --glass-bg: rgba(24, 22, 20, 0.82);
-    --cell-empty: rgba(255, 255, 255, 0.03);
-    --stage-bg: radial-gradient(circle at 50% 0%, #1c1813 0%, #09090b 55%, #030304 100%);
+    --surface: #141416;
+    --surface-el: #1D1D21;
+    --modal-bg: #11100F;
+    --modal-card: #1A1917;
+    --input-well: #100F0E;
+    --amber: #DFA853;
+    --amber-bright: #ECC27A;
+    --amber-ink: #161109;
+    --emerald: #2FB886;
+    --emerald-soft: #3CC795;
+    --danger: #E06C75;
+    --dark-red: #7A1C21;
+    --dark-red-card: #4A1216;
+    --cal-repay-bg: #0E0E10;
+    --cal-stmt-bg: #18181B;
+    --text-1: #F5F5F7;
+    --text-2: #9A9AA2;
+    --text-3: #686870;
+    --border: rgba(255, 255, 255, 0.07);
+    --border-warm: rgba(223, 168, 83, 0.22);
+    --glass-bg: rgba(20, 19, 18, 0.84);
+    --cell-empty: rgba(255, 255, 255, 0.032);
+    --stage-bg: radial-gradient(circle at 50% 0%, #191612 0%, #09090b 55%, #030304 100%);
   }
 
   [data-theme="light"] {
-    --bg: #F4F5F7;
+    --bg: #F3F4F6;
     --surface: #FFFFFF;
-    --surface-el: #F1F5F9;
-    --modal-bg: #F8FAFC;
+    --surface-el: #F1F3F6;
+    --modal-bg: #F6F7F9;
     --modal-card: #FFFFFF;
-    --input-well: #F1F5F9;
-    --amber: #B87B28;
-    --amber-bright: #D4963D;
+    --input-well: #F1F3F6;
+    --amber: #A67326;
+    --amber-bright: #C28A36;
     --amber-ink: #FFFFFF;
-    --emerald: #059669;
-    --emerald-soft: #059669;
-    --danger: #DC2626;
-    --dark-red: #881D24;
-    --dark-red-card: #581418;
-    --cal-repay-bg: #ECEFF3;
+    --emerald: #0E8A63;
+    --emerald-soft: #0E8A63;
+    --danger: #C93B42;
+    --dark-red: #801E24;
+    --dark-red-card: #561418;
+    --cal-repay-bg: #EAECEF;
     --cal-stmt-bg: #FFFFFF;
-    --text-1: #0F172A;
-    --text-2: #475569;
-    --text-3: #94A3B8;
-    --border: rgba(15, 23, 42, 0.08);
-    --border-warm: rgba(184, 123, 40, 0.28);
+    --text-1: #111318;
+    --text-2: #525866;
+    --text-3: #8B92A1;
+    --border: rgba(17, 19, 24, 0.07);
+    --border-warm: rgba(166, 115, 38, 0.24);
     --glass-bg: rgba(255, 255, 255, 0.88);
-    --cell-empty: rgba(15, 23, 42, 0.035);
-    --stage-bg: radial-gradient(circle at 50% 0%, #e9eef5 0%, #dbe2ec 100%);
+    --cell-empty: rgba(17, 19, 24, 0.035);
+    --stage-bg: radial-gradient(circle at 50% 0%, #e9edf3 0%, #dce1ea 100%);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -166,11 +166,55 @@
 
   .bento-card {
     background: var(--surface); border: none;
-    border-radius: 22px; padding: 15px; margin-bottom: 13px;
-    transition: background 0.2s ease;
+    border-radius: 20px; padding: 16px; margin-bottom: 14px;
+    transition: background 0.18s ease, transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .bento-card.warm { border: none; }
+  button { transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.15s ease, background 0.15s ease; }
+  button:active { transform: scale(0.965); }
+  @keyframes tabEnter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .tab-enter { animation: tabEnter 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @media (prefers-reduced-motion: reduce) {
+    .tab-enter, button, .bento-card { animation: none !important; transition: none !important; }
+  }
 
+  .bank-circle-ico {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #FFFFFF; flex-shrink: 0; overflow: hidden;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.28);
+  }
+  .bank-circle-ico img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .bank-icon-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+    margin-bottom: 12px;
+  }
+  .bank-icon-pick-btn {
+    border: none; background: transparent; padding: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; color: var(--text-2); font-size: 9.5px; font-weight: 600;
+  }
+  .bank-icon-pick-btn .bank-circle-ico {
+    width: 44px; height: 44px;
+    transition: transform 0.14s ease, outline 0.14s ease;
+  }
+  .bank-icon-pick-btn.active .bank-circle-ico {
+    outline: 2.5px solid var(--amber);
+    outline-offset: 2px;
+    transform: scale(1.06);
+  }
+  .bank-icon-pick-btn.active { color: var(--text-1); }
+  .icon-search-input {
+    width: 100%; background: var(--input-well); color: var(--text-1);
+    border: none; border-radius: 10px; padding: 8px 12px;
+    font-size: 12.5px; outline: none; margin-bottom: 4px;
+  }
+  .icon-search-input::placeholder { color: var(--text-3); }
   .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
   .morandi-pill {
     display: inline-flex; align-items: center; gap: 4px;
@@ -178,14 +222,14 @@
     font-size: 11px; font-weight: 600; color: #FFFFFF; white-space: nowrap;
   }
 
-  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .card-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
-  .hero-amount { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
-  .sub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-  .sub-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .sub-tile { background: var(--surface-el); border-radius: 13px; padding: 9px 10px; }
-  .sub-tile-lbl { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--text-2); margin-bottom: 3px; }
-  .sub-tile-val { font-size: 14px; font-weight: 700; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+  .card-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; }
+  .hero-amount { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+  .sub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .sub-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .sub-tile { background: var(--surface-el); border-radius: 12px; padding: 10px 11px; }
+  .sub-tile-lbl { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--text-2); margin-bottom: 4px; }
+  .sub-tile-val { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
 
   .bento-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 13px; }
   .bento-2col .bento-card { margin-bottom: 0; padding: 13px; }
@@ -253,9 +297,9 @@
   }
   .swatch-dot.active { border-color: var(--amber); transform: scale(1.18); }
   .palette-toggle-btn {
-    width: 24px; height: 24px; border-radius: 50%;
-    border: 1px solid var(--border); background: rgba(255,255,255,0.06);
-    color: var(--text-2); font-size: 11px;
+    width: 28px; height: 28px; border-radius: 50%;
+    border: none; background: rgba(255,255,255,0.10);
+    color: var(--text-1); font-size: 11px;
     display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   }
 
@@ -310,24 +354,31 @@
     gap: 7px;
     margin: 10px 0 12px;
   }
+  .pill-btn.repay-jade { background: rgba(60, 199, 149, 0.16); color: var(--emerald-soft); }
+  .pill-btn.repay-jade-done { background: var(--emerald-soft); color: #062118; }
   .moze-cat-btn {
-    border: 1px solid var(--border);
-    background: var(--input-well);
-    border-radius: 12px;
-    padding: 8px 4px;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    border: none;
+    background: var(--surface-el);
+    border-radius: 14px;
+    padding: 9px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
     cursor: pointer; color: var(--text-2);
     font-size: 10px; font-weight: 600;
   }
   .moze-cat-btn .moze-ico {
-    width: 28px; height: 28px; border-radius: 50%;
+    width: 32px; height: 32px; border-radius: 11px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 700; color: #FFFFFF;
+    color: #FFFFFF;
   }
   .moze-cat-btn.active {
-    border-color: var(--amber);
-    background: rgba(229,169,82,0.14);
+    background: rgba(223, 168, 83, 0.16);
+    outline: 1.5px solid var(--amber);
     color: var(--text-1);
+  }
+  .moze-row-ico {
+    width: 32px; height: 32px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #FFFFFF; flex-shrink: 0;
   }
   .cat-stat-pill {
     display: inline-flex; align-items: center; gap: 5px;
@@ -444,9 +495,9 @@
 <body>
 
 <aside class="stage-aside">
-  <span class="stage-badge">V4 暗红展开提醒 · MOZE 记账分类</span>
-  <h1>债务梳理与提醒 · 交互演示</h1>
-  <p>已将总览顶部 3 天内待还改为暗红色底全展开提醒（不折叠），双日历更名为「还款日历 / 信用卡日历」并采用无描边暗红当日提醒，底部「+」记账接入 MOZE 固定收支分类与分类统计。</p>
+  <span class="stage-badge">V9 · Taste Skill 排版与配色精修</span>
+  <h1>qingzhang · 债务梳理与提醒</h1>
+  <p>基于 Taste Skill 反模板化原则全面精修 V9：统一视觉边距与圆角比例、移除冗余装饰圆点与 Emoji 图标、升级私有银行级暗金排版层级与微交互手感。</p>
   <div class="stage-tips">
     <strong>本轮更新核对：</strong><br/>
     1. 总览最顶部：<strong>暗红色底卡片</strong>直接展开列出未来 3 天内全部待还（不折叠）<br/>
@@ -553,29 +604,53 @@ const INSTITUTIONS = [
 ];
 const instMap = Object.fromEntries(INSTITUTIONS.map(i => [i.id, i]));
 
-// 参考 MOZE 固定收支类型选项
+// MOZE 风格固定收支类型（配矢量 SVG 图标与 MOZE 柔和语义配色）
+const MOZE_SVG = {
+  food: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>`,
+  transport: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2-4H8L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>`,
+  home: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>`,
+  shopping: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+  daily: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+  telecom: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>`,
+  health: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
+  social: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>`,
+  fun: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>`,
+  repay: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>`,
+  salary: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+  bonus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+  side: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+  invest: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>`,
+  gift: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+  refund: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+  other_in: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>`,
+};
+
 const MOZE_EXPENSE_CATS = [
-  { id: 'food', name: '餐饮美食', short: '餐', color: '#B8734B' },
-  { id: 'transport', name: '交通出行', short: '行', color: '#4E6E8E' },
-  { id: 'home', name: '房租水电', short: '居', color: '#5B6D96' },
-  { id: 'shopping', name: '购物消费', short: '购', color: '#A6525B' },
-  { id: 'daily', name: '居家日用', short: '用', color: '#4E7D70' },
-  { id: 'telecom', name: '通讯网费', short: '讯', color: '#4D7D8C' },
-  { id: 'health', name: '医疗健康', short: '医', color: '#53826B' },
-  { id: 'social', name: '人情社交', short: '礼', color: '#9C5352' },
-  { id: 'fun', name: '娱乐休闲', short: '乐', color: '#7E638E' },
-  { id: 'repay', name: '还款利息', short: '还', color: '#7F1D1D' },
+  { id: 'food', name: '餐饮美食', icon: MOZE_SVG.food, color: '#D97742' },
+  { id: 'transport', name: '交通出行', icon: MOZE_SVG.transport, color: '#3E7CB1' },
+  { id: 'home', name: '房租水电', icon: MOZE_SVG.home, color: '#536895' },
+  { id: 'shopping', name: '购物消费', icon: MOZE_SVG.shopping, color: '#C85A67' },
+  { id: 'daily', name: '居家日用', icon: MOZE_SVG.daily, color: '#3F8F7D' },
+  { id: 'telecom', name: '通讯网费', icon: MOZE_SVG.telecom, color: '#3A8296' },
+  { id: 'health', name: '医疗健康', icon: MOZE_SVG.health, color: '#479471' },
+  { id: 'social', name: '人情社交', icon: MOZE_SVG.social, color: '#B55B5A' },
+  { id: 'fun', name: '娱乐休闲', icon: MOZE_SVG.fun, color: '#C68B3C' },
+  { id: 'repay', name: '还款利息', icon: MOZE_SVG.repay, color: '#8A2B32' },
 ];
 
 const MOZE_INCOME_CATS = [
-  { id: 'salary', name: '工资薪金', short: '薪', color: '#4E7D70' },
-  { id: 'bonus', name: '奖金津贴', short: '奖', color: '#B8734B' },
-  { id: 'side', name: '副业兼职', short: '副', color: '#4A7596' },
-  { id: 'invest', name: '投资理财', short: '理', color: '#7E638E' },
-  { id: 'gift', name: '红包转账', short: '红', color: '#A6525B' },
-  { id: 'refund', name: '报销退款', short: '退', color: '#49807B' },
-  { id: 'other_in', name: '其他收入', short: '他', color: '#566573' },
+  { id: 'salary', name: '工资薪金', icon: MOZE_SVG.salary, color: '#2E9672' },
+  { id: 'bonus', name: '奖金津贴', icon: MOZE_SVG.bonus, color: '#C98A3A' },
+  { id: 'side', name: '副业兼职', icon: MOZE_SVG.side, color: '#3F79A8' },
+  { id: 'invest', name: '投资理财', icon: MOZE_SVG.invest, color: '#478F7E' },
+  { id: 'gift', name: '红包转账', icon: MOZE_SVG.gift, color: '#B8545F' },
+  { id: 'refund', name: '报销退款', icon: MOZE_SVG.refund, color: '#428A84' },
+  { id: 'other_in', name: '其他收入', icon: MOZE_SVG.other_in, color: '#5F6E7E' },
 ];
+
+function getMozeCatMeta(name) {
+  return [...MOZE_EXPENSE_CATS, ...MOZE_INCOME_CATS].find(c => c.name === name) || MOZE_EXPENSE_CATS[0];
+}
 
 // 15 款类黑金高端卡片底色方案（基于 ui-ux-pro-max Luxury/Fintech 暗黑鎏金体系，无描边）
 const BLACK_GOLD_THEMES = [
@@ -590,7 +665,7 @@ const BLACK_GOLD_THEMES = [
   { id: 'bg_pine', name: '松柏黛金', bg: 'linear-gradient(135deg, #14211D 0%, #233A32 52%, #0E1714 100%)', dot: '#6FA08E' },
   { id: 'bg_burgundy', name: '勃艮第金', bg: 'linear-gradient(135deg, #261116 0%, #441E27 52%, #190B0E 100%)', dot: '#B56372' },
   { id: 'bg_crimson', name: '暗红绯金', bg: 'linear-gradient(135deg, #281414 0%, #462121 52%, #1B0D0D 100%)', dot: '#C06C6C' },
-  { id: 'bg_amethyst', name: '紫晶黑金', bg: 'linear-gradient(135deg, #1D1426 0%, #352346 52%, #130D1A 100%)', dot: '#9E7BC2' },
+  { id: 'bg_amethyst', name: '苍翠玄金', bg: 'linear-gradient(135deg, #131F1D 0%, #243934 52%, #0C1513 100%)', dot: '#5B8F84' },
   { id: 'bg_espresso', name: '焦糖咖金', bg: 'linear-gradient(135deg, #241B14 0%, #3E2F21 52%, #18120D 100%)', dot: '#B88B62' },
   { id: 'bg_teal', name: '青岚钢金', bg: 'linear-gradient(135deg, #111E24 0%, #1F3742 52%, #0B1418 100%)', dot: '#6297A8' },
   { id: 'bg_carbon', name: '炭银极黑', bg: 'linear-gradient(135deg, #0E0E10 0%, #222328 52%, #09090B 100%)', dot: '#71717A' },
@@ -599,6 +674,58 @@ const blackGoldMap = Object.fromEntries(BLACK_GOLD_THEMES.map(t => [t.id, t]));
 
 const fmt = (v) => '¥' + Math.round(v).toLocaleString('zh-CN');
 const fmtCompact = (v) => Math.abs(v) >= 10000 ? `¥${(v/10000).toFixed(2)}万` : fmt(v);
+const BANK_ICONS = [
+  { id: 'cmb', name: '招商银行', tag: '招行', bg: '#C8102E', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><path d="M8.5 14.5 10.5 9.5 12 13l1.5-3.5 2 5"/></svg>` },
+  { id: 'bocom', name: '交通银行', tag: '交行', bg: '#003B7E', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M5 12c2.5-4 5.5-4 7 0s4.5 4 7 0"/><path d="M5 16c2.5-4 5.5-4 7 0s4.5 4 7 0" opacity=".75"/></svg>` },
+  { id: 'ccb', name: '建设银行', tag: '建行', bg: '#0052A5', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="7.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="0.8"/></svg>` },
+  { id: 'abc', name: '农业银行', tag: '农行', bg: '#00856A', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 7v10M9 11l3-3 3 3"/></svg>` },
+  { id: 'cgb', name: '广发银行', tag: '广行', bg: '#C8161D', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M16.5 8.5A6.5 6.5 0 1 0 18 14h-5.5"/></svg>` },
+  { id: 'ceb', name: '光大银行', tag: '光大', bg: '#6B2D90', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#F5C451" stroke-width="2.2"><ellipse cx="12" cy="12" rx="8" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="none"/></svg>` },
+  { id: 'pab', name: '平安银行', tag: '平安', bg: '#EA5514', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3z"/><path d="M9.5 12h5"/></svg>` },
+  { id: 'hsb', name: '徽商银行', tag: '徽商', bg: '#B91C1C', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M5 17V9l7-4 7 4v8"/><path d="M9 17v-5h6v5"/></svg>` },
+  { id: 'nfb', name: '南银法巴', tag: '法巴', bg: '#00915A', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="m12 4 2.2 5.2L20 10l-4.5 3.6L17 19l-5-3-5 3 1.5-5.4L4 10l5.8-.8Z"/></svg>` },
+  { id: 'xwbank', name: '四川新网', tag: '新网', bg: '#0284C7', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="7" r="2.2"/><circle cx="12" cy="17" r="2.2"/><path d="M8.8 8.4 11 15M15.2 8.4 13 15M9.2 7h5.6"/></svg>` },
+  { id: 'hzbank', name: '杭州银行', tag: '杭州', bg: '#0070C0', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M4 16h16M8 16v-3M16 16v-3"/></svg>` },
+  { id: 'cmbc', name: '民生银行', tag: '民生', bg: '#00736B', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><polygon points="12,4 20,12 12,20 4,12"/><circle cx="12" cy="12" r="2.2" fill="#fff"/></svg>` },
+  { id: 'douyin', name: '抖音放心借', tag: '放心借', bg: '#111218', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#3EA8E8" stroke-width="2.2" stroke-linecap="round"><path d="M14 5v10.5a3.5 3.5 0 1 1-2.5-3.35"/><path d="M14 5c1 2.2 2.8 3.5 5 3.8" stroke="#fff"/></svg>` },
+  { id: 'jdbaitiao', name: '京东白条', tag: '白条', bg: '#E1251B', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M13 3 5 13h6l-1 8 9-11h-6l0-7z"/></svg>` },
+  { id: 'mucfc', name: '招联好期贷', tag: '好期贷', bg: '#2563EB', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M9 15a4 4 0 1 1 0-6l6 6a4 4 0 1 0 0-6l-6 6Z"/></svg>` },
+  { id: 'alipay', name: '支付宝', tag: '支付宝', bg: '#1677FF', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M6 8h12M12 5v6M7 13h10c-1.5 3.5-4.5 5.5-9 6"/><path d="M11 13c2.5 2.5 5 4 8 5"/></svg>` },
+  { id: 'wechat', name: '微信支付', tag: '微信', bg: '#07C160', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M10 15c-3.3 0-6-2.2-6-5s2.7-5 6-5 6 2.2 6 5-2.7 5-6 5Z"/><path d="M15.5 11.5c2.5 0 4.5 1.7 4.5 3.8 0 1-.4 1.9-1.2 2.6l.5 1.6-1.8-.8c-.6.2-1.3.3-2 .3-2.3 0-4.2-1.4-4.5-3.2"/></svg>` },
+  { id: 'unionpay', name: '云闪付', tag: '云闪付', bg: '#D9383A', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M8 12h8M12 9v6"/></svg>` },
+  { id: 'icbc', name: '工商银行', tag: '工行', bg: '#C8161D', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><path d="M9 9h6M12 9v6M9 15h6"/></svg>` },
+  { id: 'boc', name: '中国银行', tag: '中行', bg: '#B81C22', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><circle cx="12" cy="12" r="7.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M12 4.5v5M12 14.5v5"/></svg>` },
+];
+const bankIconMap = Object.fromEntries(BANK_ICONS.map(b => [b.id, b]));
+
+function bankCircleIconHTML(card) {
+  if (card && card.customIcon) {
+    return `<span class="bank-circle-ico" style="background:#1a1a1c"><img src="${card.customIcon}" alt="" /></span>`;
+  }
+  const instId = typeof card === 'string' ? card : (card.iconId || card.inst);
+  const b = bankIconMap[instId] || BANK_ICONS[0];
+  return `<span class="bank-circle-ico" style="background:${b.bg}" title="${b.name}">${b.svg}</span>`;
+}
+function compressIconFile(file, callback) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const side = Math.min(img.width, img.height);
+      const sx = (img.width - side) / 2;
+      const sy = (img.height - side) / 2;
+      canvas.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, size, size);
+      callback(canvas.toDataURL('image/png'));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 function morandiPill(instId, full = false) {
   const i = instMap[instId] || INSTITUTIONS[0];
   return `<span class="morandi-pill" style="background:${i.color}">${full ? i.name : i.tag}</span>`;
@@ -655,7 +782,7 @@ const state = {
   repayYear: CURRENT_YEAR, repayMonth: CURRENT_MONTH, repaySelectedDay: CURRENT_DAY,
   stmtYear: CURRENT_YEAR, stmtMonth: CURRENT_MONTH, stmtSelectedDay: CURRENT_DAY,
   openSwatchId: null,
-  swatchGroup: 'official',  // official | morandi | base
+  iconSearchQuery: '',
   editingDebtId: null,
   calcPrincipal: 78500, calcRate: 3.6, calcPeriods: 23, calcPrepay: 20000, calcMode: 'reduce',
   dailyType: 'expense',
@@ -808,6 +935,10 @@ function deleteDailyRecord(id) {
 }
 function toggleSwatch(id) { state.openSwatchId = state.openSwatchId === id ? null : id; render(); }
 
+const ICO_PALETTE = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/></svg>`;
+const ICO_CLOCK = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`;
+const ICO_IMAGE = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
+
 function cardSwatchHTML(item) {
   if (state.openSwatchId !== item.id) return '';
   const curColor = item.customColor || '#3B5978';
@@ -823,7 +954,7 @@ function cardSwatchHTML(item) {
           <span>自由调色</span>
         </label>
         <label class="color-pick-label">
-          <span>🖼 上传背景图</span>
+          ${ICO_IMAGE}<span>上传背景图</span>
           <input type="file" accept="image/*" style="display:none" onchange="uploadCardImage(${item.id}, this)" />
         </label>
         ${(item.bgTheme || item.customColor || item.customImage) ? `<button class="pill-btn amber-soft" style="padding:4px 8px;font-size:10.5px" onclick="resetCardBg(${item.id})">恢复默认</button>` : ''}
@@ -953,7 +1084,7 @@ function buildCalendarHTML(mode) {
         ${isRepay ? `
           <div style="text-align:right;flex-shrink:0">
             <div class="num" style="font-size:13px;font-weight:700;color:${d.paid ? 'var(--emerald-soft)' : 'var(--text-1)'}">${fmt(d.monthly)}</div>
-            <button class="pill-btn ${d.paid ? 'emerald-soft' : 'amber-solid'}" style="margin-top:4px;padding:2px 8px;font-size:10px" onclick="togglePaid(${d.id})">${d.paid ? '已还' : '标已还'}</button>
+            <button class="pill-btn ${d.paid ? 'repay-jade-done' : 'repay-jade'}" style="margin-top:4px;padding:2px 8px;font-size:10px" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标已还'}</button>
           </div>` : `<div class="num" style="font-size:12px;font-weight:600;color:var(--emerald-soft);flex-shrink:0">余 ${fmt(Math.max(0, d.granted - d.remain))}</div>`}
       </div>`).join('');
 
@@ -961,7 +1092,7 @@ function buildCalendarHTML(mode) {
     <div class="bento-card" style="background:${isRepay ? 'var(--cal-repay-bg)' : 'var(--cal-stmt-bg)'}">
       <div class="card-head">
         <div>
-          <div class="card-label" style="color:var(--text-1)"><span style="color:var(--dark-red)">●</span> ${isRepay ? '还款日历' : '信用卡账单日历'}</div>
+          <div class="card-label" style="color:var(--text-1)">${isRepay ? '还款日历' : '信用卡账单日历'}</div>
           <div style="font-size:11px;color:var(--text-2);margin-top:2px">${isRepay ? '当日待还暗红提醒 · 莫兰迪整格白字' : '当日出账暗红提醒 · 莫兰迪整格白字'}</div>
         </div>
         <div class="cal-nav">
@@ -996,7 +1127,7 @@ function buildIncomeExpenseChartHTML(monthIn, monthOut) {
     <div class="bento-card">
       <div class="card-head" style="margin-bottom:8px">
         <div>
-          <div class="card-label" style="color:var(--text-1)"><span style="color:var(--emerald-soft)">●</span> 季度 / 年度收支统计</div>
+          <div class="card-label" style="color:var(--text-1)">季度 / 年度收支统计</div>
           <div style="font-size:11px;color:var(--text-2);margin-top:2px">绿柱收入 · 金柱支出</div>
         </div>
         <div class="seg-bar" style="margin:0;width:116px;padding:3px">
@@ -1030,7 +1161,7 @@ function buildMonthlyLedgerCardHTML(monthIn, monthOut) {
     <div class="bento-card warm">
       <div class="card-head">
         <div>
-          <div class="card-label" style="color:var(--amber)">● 月底收支统计（${CURRENT_MONTH}月）</div>
+          <div class="card-label" style="color:var(--amber)">月底收支统计（${CURRENT_MONTH}月）</div>
           <div style="font-size:11px;color:var(--text-2);margin-top:2px">关联「+」MOZE 每日记账 · 自动汇总月底结余</div>
         </div>
         <button class="pill-btn amber-solid" onclick="openDailyModal()">+ 记一笔</button>
@@ -1092,7 +1223,7 @@ function renderOverview() {
 
     <div class="bento-card warm">
       <div class="card-head">
-        <span class="card-label" style="color:var(--emerald-soft)">● 剩余现金</span>
+        <span class="card-label" style="color:var(--emerald-soft)">剩余现金</span>
         <button class="pill-btn amber-soft" onclick="openCashModal()">调整余额</button>
       </div>
       <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
@@ -1103,7 +1234,7 @@ function renderOverview() {
 
     <div class="bento-card">
       <div class="card-head">
-        <span class="card-label" style="color:var(--amber)">● 每月还款总金额</span>
+        <span class="card-label" style="color:var(--amber)">每月还款总金额</span>
         <span style="font-size:11px;color:var(--text-3)">分期 + 先息后本</span>
       </div>
       <div class="hero-amount num" style="font-size:28px">${fmt(loanMonthly)}</div>
@@ -1161,7 +1292,7 @@ function renderCreditCards() {
       </div>
     </div>
     <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin:0 4px 10px">
-      <span>按最近还款时间排列 · 点击 🎨 自定义底色</span><span>共 ${list.length} 张</span>
+      <span>按最近还款时间排列 · 点右上调色盘编辑与换底色</span><span>共 ${list.length} 张</span>
     </div>
     ${list.map(d => {
       const inst = instMap[d.inst] || INSTITUTIONS[0];
@@ -1172,10 +1303,10 @@ function renderCreditCards() {
       return `
         <div class="bento-card ${isColoredCardBg(d) ? 'colored-card' : ''}" style="padding:14px;${cardBgInlineStyle(d)}">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
-            <div style="display:flex;align-items:center;gap:7px;min-width:0">${morandiPill(d.inst)}<span style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
+            <div style="display:flex;align-items:center;gap:9px;min-width:0">${bankCircleIconHTML(d)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-              <button class="palette-toggle-btn" title="自定义卡片底色" onclick="toggleSwatch(${d.id})">🎨</button>
-              <span class="pill-btn ${d.paid ? 'emerald-soft' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+              <button class="palette-toggle-btn" title="编辑卡片与自定义底色" onclick="openEditDebtModal(${d.id})">${ICO_PALETTE}</button>
+              <span class="pill-btn ${d.paid ? 'repay-jade-done' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
             </div>
           </div>
           <div class="info-grid">
@@ -1186,12 +1317,8 @@ function renderCreditCards() {
           <div class="progress-track"><div class="progress-fill" style="width:${Math.max(4, pct)}%;background:${inst.color}"></div></div>
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span style="font-size:11px;color:var(--text-3)">账单日 每月${d.stmtDay}日 · 还款日 每月${d.repayDay}日</span>
-            <div style="display:flex;align-items:center;gap:6px">
-              <button class="pill-btn edit-card-btn" style="background:rgba(255,255,255,0.12);color:var(--text-1)" onclick="openEditDebtModal(${d.id})">编辑</button>
-              <button class="pill-btn ${d.paid ? 'emerald-soft' : 'amber-soft'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
-            </div>
+            <button class="pill-btn ${d.paid ? 'repay-jade-done' : 'repay-jade'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
           </div>
-          ${cardSwatchHTML(d)}
         </div>`;
     }).join('')}
   `;
@@ -1216,7 +1343,7 @@ function renderLoans() {
       </div>
     </div>
     <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin:0 4px 10px">
-      <span>按最近还款时间排列 · 点击 🎨 自定义底色</span><span>共 ${list.length} 笔</span>
+      <span>按最近还款时间排列 · 点右上调色盘编辑与换底色</span><span>共 ${list.length} 笔</span>
     </div>
     ${list.map(d => {
       const inst = instMap[d.inst] || INSTITUTIONS[0];
@@ -1230,10 +1357,10 @@ function renderLoans() {
         return `
           <div class="bento-card ${isColoredCardBg(d) ? 'colored-card' : ''}" style="padding:14px;${cardBgInlineStyle(d)}">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
-              <div style="display:flex;align-items:center;gap:7px;min-width:0">${morandiPill(d.inst)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
+              <div style="display:flex;align-items:center;gap:9px;min-width:0">${bankCircleIconHTML(d)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
               <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-                <button class="palette-toggle-btn" title="自定义卡片底色" onclick="toggleSwatch(${d.id})">🎨</button>
-                <span class="pill-btn ${d.paid ? 'emerald-soft' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+                <button class="palette-toggle-btn" title="编辑卡片与自定义底色" onclick="openEditDebtModal(${d.id})">${ICO_PALETTE}</button>
+                <span class="pill-btn ${d.paid ? 'repay-jade-done' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
               </div>
             </div>
             <div class="info-grid">
@@ -1253,23 +1380,19 @@ function renderLoans() {
             <div class="progress-track"><div class="progress-fill" style="width:${Math.max(4, pct)}%;background:${inst.color}"></div></div>
             <div style="display:flex;justify-content:space-between;align-items:center">
               <span style="font-size:11px;color:var(--text-3)">每月${d.repayDay}日还 · 放款 ${d.disburseDate || '—'}</span>
-              <div style="display:flex;align-items:center;gap:6px">
-                <button class="pill-btn edit-card-btn" style="background:rgba(255,255,255,0.12);color:var(--text-1)" onclick="openEditDebtModal(${d.id})">编辑</button>
-                <button class="pill-btn ${d.paid ? 'emerald-soft' : 'amber-soft'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
-              </div>
+              <button class="pill-btn ${d.paid ? 'repay-jade-done' : 'repay-jade'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
             </div>
-            ${cardSwatchHTML(d)}
           </div>`;
       } else {
         const matDays = daysUntilDateStr(d.maturityDate);
         return `
           <div class="bento-card ${isColoredCardBg(d) ? 'colored-card' : ''}" style="padding:14px;${cardBgInlineStyle(d)}">
-            <div class="maturity-banner ${matDays <= 45 ? 'urgent' : ''}"><span>⏰ 最后还款时间：${d.maturityDate || '未设置'}</span><span class="num">剩 ${matDays} 天还本</span></div>
+            <div class="maturity-banner ${matDays <= 45 ? 'urgent' : ''}"><span style="display:inline-flex;align-items:center;gap:5px">${ICO_CLOCK}最后还款时间：${d.maturityDate || '未设置'}</span><span class="num">剩 ${matDays} 天还本</span></div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
-              <div style="display:flex;align-items:center;gap:7px;min-width:0">${morandiPill(d.inst)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
+              <div style="display:flex;align-items:center;gap:9px;min-width:0">${bankCircleIconHTML(d)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
               <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-                <button class="palette-toggle-btn" title="自定义卡片底色" onclick="toggleSwatch(${d.id})">🎨</button>
-                <span class="pill-btn ${d.paid ? 'emerald-soft' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+                <button class="palette-toggle-btn" title="编辑卡片与自定义底色" onclick="openEditDebtModal(${d.id})">${ICO_PALETTE}</button>
+                <span class="pill-btn ${d.paid ? 'repay-jade-done' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
               </div>
             </div>
             <div class="info-grid">
@@ -1279,12 +1402,8 @@ function renderLoans() {
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding-top:9px;border-top:1px solid var(--border)">
               <span style="font-size:11px;color:var(--text-3)">每月付息日：每月 ${d.repayDay} 日</span>
-              <div style="display:flex;align-items:center;gap:6px">
-                <button class="pill-btn edit-card-btn" style="background:rgba(255,255,255,0.12);color:var(--text-1)" onclick="openEditDebtModal(${d.id})">编辑</button>
-                <button class="pill-btn ${d.paid ? 'emerald-soft' : 'amber-soft'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 本月已付息' : '标已付息'}</button>
-              </div>
+              <button class="pill-btn ${d.paid ? 'repay-jade-done' : 'repay-jade'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 本月已付息' : '标已付息'}</button>
             </div>
-            ${cardSwatchHTML(d)}
           </div>`;
       }
     }).join('')}
@@ -1313,7 +1432,7 @@ function renderDailyBody() {
       <div class="moze-cat-grid">
         ${cats.map(c => `
           <button class="moze-cat-btn ${state.dailyCategory===c.name?'active':''}" onclick="state.dailyCategory='${c.name}';renderDailyBody()">
-            <span class="moze-ico" style="background:${c.color}">${c.short}</span>
+            <span class="moze-ico" style="background:${c.color}">${c.icon}</span>
             <span>${c.name.slice(0,2)}</span>
           </button>`).join('')}
       </div>
@@ -1327,14 +1446,20 @@ function renderDailyBody() {
     </div>
     <div class="form-section">
       <div class="form-sec-title"><span>每日收支流水</span><span>共 ${state.dailyRecords.length} 笔</span></div>
-      ${state.dailyRecords.map(r => `
+      ${state.dailyRecords.map(r => {
+        const meta = getMozeCatMeta(r.category);
+        return `
         <div class="settings-item">
-          <div>
-            <div style="font-weight:600;font-size:13px">${r.category} ${r.isFixed ? '<span class="pill-btn amber-soft" style="padding:1px 6px;font-size:9.5px">固定</span>' : ''} <span style="font-size:11px;color:var(--text-3)">${r.date}</span></div>
-            <div style="font-size:11px;color:var(--text-3)">${r.note || '无备注'}</div>
+          <div style="display:flex;align-items:center;gap:9px">
+            <span class="moze-row-ico" style="background:${meta.color}">${meta.icon}</span>
+            <div>
+              <div style="font-weight:600;font-size:13px">${r.category} ${r.isFixed ? '<span class="pill-btn amber-soft" style="padding:1px 6px;font-size:9.5px">固定</span>' : ''} <span style="font-size:11px;color:var(--text-3)">${r.date}</span></div>
+              <div style="font-size:11px;color:var(--text-3)">${r.note || '无备注'}</div>
+            </div>
           </div>
           <span class="num" style="font-weight:700;color:${r.type==='income'?'var(--emerald-soft)':'var(--danger)'}">${r.type==='income'?'+':'-'}${fmt(r.amount)}</span>
-        </div>`).join('')}
+        </div>`;
+      }).join('')}
     </div>`;
 }
 function addDailyRecord() {
@@ -1437,17 +1562,23 @@ function renderStatsTab() {
       </div>
       ${state.dailyRecords.length === 0
         ? `<div style="font-size:12px;color:var(--text-3);padding:10px 0">暂无流水，点击右下角「+」记一笔吧。</div>`
-        : state.dailyRecords.map(r => `
+        : state.dailyRecords.map(r => {
+          const meta = getMozeCatMeta(r.category);
+          return `
           <div class="settings-item">
-            <div>
-              <div style="font-weight:600;font-size:13px">${r.category} ${r.isFixed ? '<span class="pill-btn amber-soft" style="padding:1px 6px;font-size:9.5px">固定</span>' : ''} <span style="font-size:11px;color:var(--text-3)">${r.date}</span></div>
-              <div style="font-size:11px;color:var(--text-3)">${r.note || '无备注'}</div>
+            <div style="display:flex;align-items:center;gap:9px">
+              <span class="moze-row-ico" style="background:${meta.color}">${meta.icon}</span>
+              <div>
+                <div style="font-weight:600;font-size:13px">${r.category} ${r.isFixed ? '<span class="pill-btn amber-soft" style="padding:1px 6px;font-size:9.5px">固定</span>' : ''} <span style="font-size:11px;color:var(--text-3)">${r.date}</span></div>
+                <div style="font-size:11px;color:var(--text-3)">${r.note || '无备注'}</div>
+              </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
               <span class="num" style="font-weight:700;color:${r.type==='income'?'var(--emerald-soft)':'var(--danger)'}">${r.type==='income'?'+':'-'}${fmt(r.amount)}</span>
               <button class="pill-btn danger-soft" style="padding:2px 7px;font-size:10px" onclick="deleteDailyRecord(${r.id})">删</button>
             </div>
-          </div>`).join('')}
+          </div>`;
+        }).join('')}
     </div>
   `;
 }
@@ -1455,7 +1586,7 @@ function renderStatsTab() {
 function openAddDebtModal(mode) {
   state.editingDebtId = null;
   state.addForm = {
-    mode, inst: 'cmb', bgTheme: 'bg_obsidian', customColor: '', customImage: '', title: '', rate: '3.6',
+    mode, inst: 'cmb', customIcon: '', bgTheme: 'bg_obsidian', customColor: '', customImage: '', title: '', rate: '3.6',
     granted: '', remain: '', monthly: '', totalP: '36', paidP: '0',
     repayDay: 15, stmtDay: 5, disburseDate: `${CURRENT_YEAR}-${String(CURRENT_MONTH).padStart(2,'0')}-${String(CURRENT_DAY).padStart(2,'0')}`,
     maturityDate: `${CURRENT_YEAR + 1}-${String(CURRENT_MONTH).padStart(2,'0')}-${String(CURRENT_DAY).padStart(2,'0')}`
@@ -1471,6 +1602,7 @@ function openEditDebtModal(id) {
   state.addForm = {
     mode: item.cat,
     inst: item.inst,
+    customIcon: item.customIcon || '',
     bgTheme: item.bgTheme || '',
     customColor: item.customColor || '',
     customImage: item.customImage || '',
@@ -1489,6 +1621,14 @@ function openEditDebtModal(id) {
   document.getElementById('addDebtTitle').textContent = '编辑' + item.cat;
   renderAddDebtBody();
   document.getElementById('addDebtSheet').classList.add('open');
+}
+function handleFormIconUpload(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  compressIconFile(file, (dataUrl) => {
+    state.addForm.customIcon = dataUrl;
+    renderAddDebtBody();
+  });
 }
 function handleFormImageUpload(input) {
   const file = input.files && input.files[0];
@@ -1511,6 +1651,25 @@ function renderAddDebtBody() {
         ${INSTITUTIONS.map(i => `<option value="${i.id}" ${i.id===f.inst?'selected':''}>${i.name}（${i.tag}）</option>`).join('')}
       </select>
     </div>`;
+  const iconPickerHTML = `
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          ${bankCircleIconHTML({ customIcon: f.customIcon, inst: f.inst })}
+          <div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--text-1)">自定义银行图标</div>
+            <div style="font-size:10.5px;color:var(--text-3)">上传图片自动裁剪为圆形徽章</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <label class="color-pick-label" style="background:rgba(223,168,83,0.16);color:var(--amber)">
+            ${ICO_IMAGE}<span>${f.customIcon ? '更换图标' : '上传图标'}</span>
+            <input type="file" accept="image/*" style="display:none" onchange="handleFormIconUpload(this)" />
+          </label>
+          ${f.customIcon ? `<button class="pill-btn danger-soft" style="padding:5px 8px;font-size:10.5px" onclick="state.addForm.customIcon='';renderAddDebtBody()">清除</button>` : ''}
+        </div>
+      </div>
+    </div>`;
   const bgSwatches = `
     <div style="margin-top:10px">
       <div style="font-size:12px;color:var(--text-2);margin-bottom:7px">类黑金高端 15 色（或自由调色 / 上传背景图）</div>
@@ -1523,7 +1682,7 @@ function renderAddDebtBody() {
           <span>${f.customColor ? '已选 ' + f.customColor : '自由调色'}</span>
         </label>
         <label class="color-pick-label">
-          <span>${f.customImage ? '🖼 已选背景图（重选）' : '🖼 上传背景图'}</span>
+          ${ICO_IMAGE}<span>${f.customImage ? '已选背景图（重选）' : '上传背景图'}</span>
           <input type="file" accept="image/*" style="display:none" onchange="handleFormImageUpload(this)" />
         </label>
         ${(f.bgTheme || f.customColor || f.customImage) ? `<button class="pill-btn amber-soft" onclick="state.addForm.bgTheme='';state.addForm.customColor='';state.addForm.customImage='';renderAddDebtBody()">恢复默认</button>` : ''}
@@ -1531,7 +1690,7 @@ function renderAddDebtBody() {
     </div>`;
   const dayPicker = (sel, field) => '<div class="day-picker-grid">' + Array.from({length:31},(_,i)=>i+1).map(d=>`<button class="day-pick-cell num ${sel===d?'selected':''}" onclick="state.addForm.${field}=${d};renderAddDebtBody()">${d}</button>`).join('') + '</div>';
   document.getElementById('addDebtBody').innerHTML = `
-    <div class="form-section"><div class="form-sec-title"><span>基本信息</span></div>${bankSelectHTML}<div class="form-row"><label>${isCC ? '信用卡名称' : '贷款名称'}</label><input class="form-input" value="${f.title}" placeholder="${instMap[f.inst].tag}${f.mode}" oninput="state.addForm.title=this.value" /></div>${bgSwatches}</div>
+    <div class="form-section"><div class="form-sec-title"><span>基本信息与图标</span></div>${bankSelectHTML}<div class="form-row"><label>${isCC ? '信用卡名称' : '贷款名称'}</label><input class="form-input" value="${f.title}" placeholder="${instMap[f.inst].tag}${f.mode}" oninput="state.addForm.title=this.value" /></div>${iconPickerHTML}${bgSwatches}</div>
     <div class="form-section"><div class="form-sec-title"><span>${isCC ? '额度与账单' : '贷款信息'}</span></div>${!isCC ? `<div class="form-row"><label>贷款年化利率 (%)</label><input class="form-input num" type="number" step="0.1" value="${f.rate}" oninput="state.addForm.rate=this.value" /></div>` : ''}<div class="form-row"><label>${isCC ? '信用总额度 (元)' : '贷款总额 (元)'}</label><input class="form-input num" type="number" value="${f.granted}" placeholder="100000" oninput="state.addForm.granted=this.value" /></div><div class="form-row"><label>${isCC ? '当前已用/欠款 (元)' : (isInst ? '剩余待还本金 (元)' : '剩余总本息 (元)')}</label><input class="form-input num" type="number" value="${f.remain}" placeholder="50000" oninput="state.addForm.remain=this.value" /></div><div class="form-row"><label>${isCC ? '本期应还 (元)' : (isInst ? '每期应还 (元)' : '每期利息应还 (元)')}</label><input class="form-input num" type="number" value="${f.monthly}" placeholder="${isInst ? '3200' : '350'}" oninput="state.addForm.monthly=this.value" /></div></div>
     ${isInst ? `<div class="form-section"><div class="form-sec-title"><span>还款进度</span><span style="color:var(--amber)">自动计算剩余期数</span></div><div class="form-row"><label>总期数 (期)</label><input class="form-input num" type="number" value="${f.totalP}" oninput="state.addForm.totalP=this.value;renderAddDebtBody()" /></div><div class="form-row"><label>已还期数 (期)</label><input class="form-input num" type="number" value="${f.paidP}" oninput="state.addForm.paidP=this.value;renderAddDebtBody()" /></div><div class="form-row"><label>剩余期数</label><span class="num" style="font-weight:700;color:var(--amber)">${remP} 期</span></div></div>` : ''}
     <div class="form-section"><div class="form-sec-title"><span>每月还款日（点选日历）</span><span style="color:var(--amber)">每月 ${f.repayDay} 日</span></div>${dayPicker(f.repayDay, 'repayDay')}${isCC ? `<div class="form-sec-title" style="margin-top:12px"><span>每月账单日（点选日历）</span><span style="color:var(--amber)">每月 ${f.stmtDay} 日</span></div>${dayPicker(f.stmtDay, 'stmtDay')}` : ''}${isInst ? `<div class="form-row" style="margin-top:12px"><label>放款日期</label><input class="form-input num" type="date" value="${f.disburseDate}" oninput="state.addForm.disburseDate=this.value" /></div>` : ''}${!isCC && !isInst ? `<div class="form-row" style="margin-top:12px"><label>最后还款时间</label><input class="form-input num" type="date" value="${f.maturityDate}" oninput="state.addForm.maturityDate=this.value" /></div>` : ''}</div>
@@ -1541,7 +1700,7 @@ function renderAddDebtBody() {
 function saveNewDebt() {
   const f = state.addForm;
   const payload = {
-    inst: f.inst, bgTheme: f.bgTheme || '', customColor: f.customColor || '', customImage: f.customImage || '', title: f.title.trim() || (instMap[f.inst].tag + f.mode), cat: f.mode,
+    inst: f.inst, customIcon: f.customIcon || '', bgTheme: f.bgTheme || '', customColor: f.customColor || '', customImage: f.customImage || '', title: f.title.trim() || (instMap[f.inst].tag + f.mode), cat: f.mode,
     granted: parseFloat(f.granted) || 0, remain: parseFloat(f.remain) || 0, monthly: parseFloat(f.monthly) || 0,
     rate: parseFloat(f.rate) || 0, totalP: parseInt(f.totalP) || 12, paidP: parseInt(f.paidP) || 0,
     repayDay: f.repayDay, stmtDay: f.mode === '信用卡' ? f.stmtDay : undefined,
@@ -1561,10 +1720,10 @@ function render() {
   applyTheme();
   renderTopBar();
   const el = document.getElementById('screenScroll');
-  if (state.tab === 'overview') el.innerHTML = renderOverview();
-  else if (state.tab === 'credit') el.innerHTML = renderCreditCards();
-  else if (state.tab === 'loans') el.innerHTML = renderLoans();
-  else el.innerHTML = renderStatsTab();
+  if (state.tab === 'overview') el.innerHTML = `<div class="tab-enter">${renderOverview()}</div>`;
+  else if (state.tab === 'credit') el.innerHTML = `<div class="tab-enter">${renderCreditCards()}</div>`;
+  else if (state.tab === 'loans') el.innerHTML = `<div class="tab-enter">${renderLoans()}</div>`;
+  else el.innerHTML = `<div class="tab-enter">${renderStatsTab()}</div>`;
   document.querySelectorAll('#bottomNav .nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
 }
 function switchTab(t) { state.tab = t; state.openSwatchId = null; render(); document.getElementById('screenScroll').scrollTop = 0; }
