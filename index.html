@@ -323,6 +323,45 @@
     font-size: 12.5px; outline: none; margin-bottom: 4px;
   }
   .icon-search-input::placeholder { color: var(--text-3); }
+  .cash-preview-strip {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .cash-preview-strip::-webkit-scrollbar { display: none; }
+  .cash-mini-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 8px 4px 5px; border-radius: 999px;
+    background: var(--surface-el); font-size: 11px; color: var(--text-2);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .cash-mini-chip .bank-circle-ico { width: 18px; height: 18px; box-shadow: none; padding: 2px; }
+  .cash-mini-chip strong { color: var(--text-1); font-weight: 700; }
+  .dist-bar {
+    height: 8px; border-radius: 999px; overflow: hidden;
+    display: flex; gap: 2px; margin: 10px 0 8px;
+    background: var(--input-well);
+  }
+  .dist-seg { height: 100%; transition: width 0.25s ease; }
+  .cash-acct-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 13px; border-radius: 15px;
+    background: var(--surface-el);
+    position: relative; z-index: 2;
+    touch-action: pan-y; user-select: none; will-change: transform;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .swipe-wrap.swipe-compact { margin-bottom: 8px; }
+  .swipe-wrap.swipe-compact:last-child { margin-bottom: 0; }
+  .swipe-wrap.swipe-compact.swiping .cash-acct-card,
+  .swipe-wrap.swipe-compact.swiping .swipe-del-bg { transition: none; }
+  .swipe-wrap.swipe-compact .swipe-del-bg {
+    width: 66px; border-radius: 15px;
+  }
+  .swipe-wrap.swipe-compact .swipe-del-btn {
+    flex-direction: row; gap: 4px; font-size: 11.5px;
+  }
   .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
   .morandi-pill {
     display: inline-flex; align-items: center; gap: 4px;
@@ -680,14 +719,11 @@
 
   <div class="sheet-backdrop" id="cashSheet">
     <div class="sheet-panel">
-      <div class="sheet-head"><strong>调整剩余现金</strong><button class="pill-btn amber-soft" onclick="closeModal('cashSheet')">关闭</button></div>
-      <div class="sheet-body">
-        <div class="form-section">
-          <div class="form-sec-title">当前可用剩余现金（人民币）</div>
-          <div class="form-row"><label>金额 (¥)</label><input id="cashInput" class="form-input num" type="number" /></div>
-        </div>
-        <button class="cta-full" onclick="saveCash()">保存剩余现金</button>
+      <div class="sheet-head">
+        <strong>现金账户与每日核对</strong>
+        <button class="pill-btn amber-soft" onclick="closeModal('cashSheet')">关闭</button>
       </div>
+      <div class="sheet-body" id="cashSheetBody"></div>
     </div>
   </div>
 
@@ -823,8 +859,8 @@ const BANK_ICONS = [
   { id: 'douyin', name: '抖音放心借', tag: '放心借', bg: '#111218', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#3EA8E8" stroke-width="2.2" stroke-linecap="round"><path d="M14 5v10.5a3.5 3.5 0 1 1-2.5-3.35"/><path d="M14 5c1 2.2 2.8 3.5 5 3.8" stroke="#fff"/></svg>` },
   { id: 'jdbaitiao', name: '京东白条', tag: '白条', bg: '#E1251B', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M13 3 5 13h6l-1 8 9-11h-6l0-7z"/></svg>` },
   { id: 'mucfc', name: '招联好期贷', tag: '好期贷', bg: '#2563EB', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M9 15a4 4 0 1 1 0-6l6 6a4 4 0 1 0 0-6l-6 6Z"/></svg>` },
-  { id: 'alipay', name: '支付宝', tag: '支付宝', bg: '#1677FF', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M6 8h12M12 5v6M7 13h10c-1.5 3.5-4.5 5.5-9 6"/><path d="M11 13c2.5 2.5 5 4 8 5"/></svg>` },
-  { id: 'wechat', name: '微信支付', tag: '微信', bg: '#07C160', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M10 15c-3.3 0-6-2.2-6-5s2.7-5 6-5 6 2.2 6 5-2.7 5-6 5Z"/><path d="M15.5 11.5c2.5 0 4.5 1.7 4.5 3.8 0 1-.4 1.9-1.2 2.6l.5 1.6-1.8-.8c-.6.2-1.3.3-2 .3-2.3 0-4.2-1.4-4.5-3.2"/></svg>` },
+  { id: 'alipay', name: '支付宝', tag: '支付宝', bg: '#FFFFFF', svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#1677FF"><path d="M19.695 15.07c3.426 1.158 4.203 1.22 4.203 1.22V3.846c0-2.124-1.705-3.845-3.81-3.845H3.914C1.808.001.102 1.722.102 3.846v16.31c0 2.123 1.706 3.845 3.813 3.845h16.173c2.105 0 3.81-1.722 3.81-3.845v-.157s-6.19-2.602-9.315-4.119c-2.096 2.602-4.8 4.181-7.607 4.181-4.75 0-6.361-4.19-4.112-6.949.49-.602 1.324-1.175 2.617-1.497 2.025-.502 5.247.313 8.266 1.317a16.796 16.796 0 0 0 1.341-3.302H5.781v-.952h4.799V6.975H4.77v-.953h5.81V3.591s0-.409.411-.409h2.347v2.84h5.744v.951h-5.744v1.704h4.69a19.453 19.453 0 0 1-1.986 5.06c1.424.52 2.702 1.011 3.654 1.333m-13.81-2.032c-.596.06-1.71.325-2.321.869-1.83 1.608-.735 4.55 2.968 4.55 2.151 0 4.301-1.388 5.99-3.61-2.403-1.182-4.438-2.028-6.637-1.809"/></svg>` },
+  { id: 'wechat', name: '微信支付', tag: '微信', bg: '#07C160', svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 10.436 7.17c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"/></svg>` },
   { id: 'unionpay', name: '云闪付', tag: '云闪付', bg: '#D9383A', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M8 12h8M12 9v6"/></svg>` },
   { id: 'icbc', name: '工商银行', tag: '工行', bg: '#C8161D', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><path d="M9 9h6M12 9v6M9 15h6"/></svg>` },
   { id: 'boc', name: '中国银行', tag: '中行', bg: '#B81C22', svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1"><circle cx="12" cy="12" r="7.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M12 4.5v5M12 14.5v5"/></svg>` },
@@ -967,6 +1003,17 @@ const state = {
   widgetCountdown: true,
   widgetMonthly: true,
   remainingCash: 42800,
+  cashSheetMode: 'list',    // list | checkin | add
+  lastCashDelta: 1114,
+  lastCashCheckDate: `${CURRENT_MONTH}月${CURRENT_DAY}日`,
+  cashAccounts: [
+    { id: 'acc_wechat', group: 'wallet', iconKey: 'wechat', name: '微信钱包', balance: 6200 },
+    { id: 'acc_alipay', group: 'wallet', iconKey: 'alipay', name: '支付宝钱包', balance: 12800 },
+    { id: 'acc_cmb', group: 'bank', iconKey: 'cmb', name: '招商银行储蓄卡', balance: 15500 },
+    { id: 'acc_ccb', group: 'bank', iconKey: 'ccb', name: '建设银行储蓄卡', balance: 5300 },
+    { id: 'acc_abc', group: 'bank', iconKey: 'abc', name: '农业银行储蓄卡', balance: 3000 },
+  ],
+  cashSnapshots: [],
   todayDay: CURRENT_DAY,
   repayYear: CURRENT_YEAR, repayMonth: CURRENT_MONTH, repaySelectedDay: CURRENT_DAY,
   stmtYear: CURRENT_YEAR, stmtMonth: CURRENT_MONTH, stmtSelectedDay: CURRENT_DAY,
@@ -976,13 +1023,14 @@ const state = {
   calcPrincipal: 78500, calcRate: 3.6, calcPeriods: 23, calcPrepay: 20000, calcMode: 'reduce',
   dailyType: 'expense',
   dailyCategory: '餐饮美食',
+  dailyAccountId: 'acc_wechat',
   dailyIsFixed: false,
   dailyRecords: [
-    { id: 101, date: '12月13日', type: 'expense', category: '餐饮美食', amount: 86, isFixed: false, note: '午餐 + 咖啡' },
-    { id: 102, date: '12月13日', type: 'income', category: '副业兼职', amount: 3200, isFixed: false, note: '设计咨询尾款' },
-    { id: 103, date: '12月10日', type: 'income', category: '工资薪金', amount: 22500, isFixed: true, note: '12月固定薪资' },
-    { id: 104, date: '12月08日', type: 'expense', category: '房租水电', amount: 3600, isFixed: true, note: '本月房租物业' },
-    { id: 105, date: '12月05日', type: 'expense', category: '交通出行', amount: 280, isFixed: false, note: '油费 + 停车' },
+    { id: 101, date: '12月13日', type: 'expense', category: '餐饮美食', accountId: 'acc_wechat', amount: 86, isFixed: false, note: '午餐 + 咖啡' },
+    { id: 102, date: '12月13日', type: 'income', category: '副业兼职', accountId: 'acc_alipay', amount: 3200, isFixed: false, note: '设计咨询尾款' },
+    { id: 103, date: '12月10日', type: 'income', category: '工资薪金', accountId: 'acc_cmb', amount: 22500, isFixed: true, note: '12月固定薪资' },
+    { id: 104, date: '12月08日', type: 'expense', category: '房租水电', accountId: 'acc_cmb', amount: 3600, isFixed: true, note: '本月房租物业' },
+    { id: 105, date: '12月05日', type: 'expense', category: '交通出行', accountId: 'acc_wechat', amount: 280, isFixed: false, note: '油费 + 停车' },
   ],
   quarterlyBase: [
     { label: 'Q1', income: 71000, expense: 49200 },
@@ -1044,10 +1092,29 @@ function daysUntilDateStr(dateStr) {
   return Math.max(0, Math.round((target - now) / 86400000));
 }
 
+function getTotalCash() {
+  if (Array.isArray(state.cashAccounts) && state.cashAccounts.length > 0) {
+    return state.cashAccounts.reduce((s, a) => s + (Number(a.balance) || 0), 0);
+  }
+  return state.remainingCash || 0;
+}
+function syncCashTotal() {
+  state.remainingCash = getTotalCash();
+}
+function getCashAccountName(accId) {
+  const a = state.cashAccounts.find(x => x.id === accId);
+  return a ? a.name : '';
+}
+
 function saveState() {
   try {
+    syncCashTotal();
     const payload = {
       remainingCash: state.remainingCash,
+      cashAccounts: state.cashAccounts,
+      cashSnapshots: state.cashSnapshots,
+      lastCashDelta: state.lastCashDelta,
+      lastCashCheckDate: state.lastCashCheckDate,
       debts: state.debts,
       dailyRecords: state.dailyRecords,
       colorScheme: state.colorScheme,
@@ -1062,8 +1129,12 @@ function saveState() {
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
+    if (!raw) { syncCashTotal(); return; }
     const saved = JSON.parse(raw);
+    if (Array.isArray(saved.cashAccounts) && saved.cashAccounts.length > 0) state.cashAccounts = saved.cashAccounts;
+    if (Array.isArray(saved.cashSnapshots)) state.cashSnapshots = saved.cashSnapshots;
+    if (typeof saved.lastCashDelta === 'number') state.lastCashDelta = saved.lastCashDelta;
+    if (saved.lastCashCheckDate) state.lastCashCheckDate = saved.lastCashCheckDate;
     if (typeof saved.remainingCash === 'number') state.remainingCash = saved.remainingCash;
     if (Array.isArray(saved.debts)) state.debts = saved.debts;
     if (Array.isArray(saved.dailyRecords)) state.dailyRecords = saved.dailyRecords;
@@ -1071,6 +1142,7 @@ function loadState() {
     if (saved.language) state.language = saved.language;
     if (typeof saved.widgetCountdown === 'boolean') state.widgetCountdown = saved.widgetCountdown;
     if (typeof saved.widgetMonthly === 'boolean') state.widgetMonthly = saved.widgetMonthly;
+    syncCashTotal();
   } catch (e) {}
 }
 
@@ -1085,7 +1157,10 @@ function clearAllDemoData() {
   if (!confirm('确定清空所有演示账目与流水，从零开始录入真实数据吗？')) return;
   state.debts = [];
   state.dailyRecords = [];
-  state.remainingCash = 0;
+  state.cashAccounts.forEach(a => a.balance = 0);
+  state.cashSnapshots = [];
+  state.lastCashDelta = 0;
+  syncCashTotal();
   saveState();
   closeModal('settingsSheet');
   render();
@@ -1404,21 +1479,35 @@ function renderOverview() {
   const ccRemain = ccList.reduce((s, d) => s + d.remain, 0);
   const loanRemain = instRemain + ioRemain;
 
-  const cov = loanMonthly > 0 ? (state.remainingCash / loanMonthly).toFixed(1) : '0.0';
+  const totalCash = getTotalCash();
+  const cov = loanMonthly > 0 ? (totalCash / loanMonthly).toFixed(1) : '0.0';
   const monthIn = state.dailyRecords.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0);
   const monthOut = state.dailyRecords.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
+  const topCashAccounts = state.cashAccounts.slice().sort((a, b) => (b.balance || 0) - (a.balance || 0)).slice(0, 3);
 
   return `
     ${buildExpandedTopReminderHTML()}
 
-    <div class="bento-card warm">
+    <div class="bento-card warm" style="cursor:pointer" onclick="openCashModal('list')">
       <div class="card-head">
         <span class="card-label" style="color:var(--emerald-soft)">剩余现金</span>
-        <button class="pill-btn amber-soft" onclick="openCashModal()">调整余额</button>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="pill-btn amber-soft" onclick="event.stopPropagation();openCashModal('checkin')">每日核对</button>
+          <button class="pill-btn" style="background:rgba(255,255,255,0.08);color:var(--text-1)" onclick="event.stopPropagation();openCashModal('list')">账户明细 ›</button>
+        </div>
       </div>
       <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
-        <div class="hero-amount num">${fmt(state.remainingCash)}</div>
+        <div class="hero-amount num">${fmt(totalCash)}</div>
         <span class="pill-btn ${parseFloat(cov) >= 1.5 ? 'emerald-soft' : 'danger-soft'}">覆盖 ${cov} 个月贷款</span>
+      </div>
+      <div class="cash-preview-strip">
+        ${topCashAccounts.map(a => `
+          <span class="cash-mini-chip">
+            ${bankCircleIconHTML({ logoId: a.iconKey, inst: a.iconKey })}
+            <span>${a.name.replace('储蓄卡','').replace('钱包','')}</span>
+            <strong class="num">${fmt(a.balance)}</strong>
+          </span>`).join('')}
+        ${state.cashAccounts.length > 3 ? `<span class="cash-mini-chip" style="padding:4px 8px">等 ${state.cashAccounts.length} 个账户 ›</span>` : ''}
       </div>
     </div>
 
@@ -1635,6 +1724,12 @@ function renderDailyBody() {
             <span>${c.name.slice(0,2)}</span>
           </button>`).join('')}
       </div>
+      <div class="form-row">
+        <label>资金账户（自动同步余额）</label>
+        <select id="dAccount" class="form-input" style="text-align-last:right" onchange="state.dailyAccountId=this.value">
+          ${state.cashAccounts.map(a => `<option value="${a.id}" ${a.id===state.dailyAccountId?'selected':''}>${a.name} (${fmt(a.balance)})</option>`).join('')}
+        </select>
+      </div>
       <div class="form-row"><label>金额 (元)</label><input id="dAmt" class="form-input num" type="number" placeholder="输入金额" /></div>
       <div class="form-row"><label>备注</label><input id="dNote" class="form-input" placeholder="选填（如：美团/工资）" /></div>
       <div class="form-row">
@@ -1653,7 +1748,7 @@ function renderDailyBody() {
             <span class="moze-row-ico" style="background:${meta.color}">${meta.icon}</span>
             <div>
               <div style="font-weight:600;font-size:13px">${r.category} ${r.isFixed ? '<span class="pill-btn amber-soft" style="padding:1px 6px;font-size:9.5px">固定</span>' : ''} <span style="font-size:11px;color:var(--text-3)">${r.date}</span></div>
-              <div style="font-size:11px;color:var(--text-3)">${r.note || '无备注'}</div>
+              <div style="font-size:11px;color:var(--text-3)">${getCashAccountName(r.accountId) ? getCashAccountName(r.accountId) + ' · ' : ''}${r.note || '无备注'}</div>
             </div>
           </div>
           <span class="num" style="font-weight:700;color:${r.type==='income'?'var(--emerald-soft)':'var(--danger)'}">${r.type==='income'?'+':'-'}${fmt(r.amount)}</span>
@@ -1665,9 +1760,16 @@ function addDailyRecord() {
   const amt = parseFloat(document.getElementById('dAmt').value);
   if (!amt || amt <= 0) return;
   const note = document.getElementById('dNote').value.trim();
+  const accSel = document.getElementById('dAccount');
+  const accountId = accSel ? accSel.value : state.dailyAccountId;
+  state.dailyAccountId = accountId;
   const todayStr = `${CURRENT_MONTH}月${CURRENT_DAY}日`;
-  state.dailyRecords.unshift({ id: Date.now(), date: todayStr, type: state.dailyType, category: state.dailyCategory, amount: amt, isFixed: state.dailyIsFixed, note });
-  state.remainingCash = Math.max(0, state.remainingCash + (state.dailyType === 'income' ? amt : -amt));
+  state.dailyRecords.unshift({ id: Date.now(), date: todayStr, type: state.dailyType, category: state.dailyCategory, accountId, amount: amt, isFixed: state.dailyIsFixed, note });
+  const targetAcc = state.cashAccounts.find(a => a.id === accountId);
+  if (targetAcc) {
+    targetAcc.balance = Math.max(0, (Number(targetAcc.balance) || 0) + (state.dailyType === 'income' ? amt : -amt));
+  }
+  syncCashTotal();
   saveState();
   renderDailyBody(); render();
 }
@@ -1706,7 +1808,7 @@ function renderSettingsBody() {
 }
 function setColorScheme(mode) { state.colorScheme = mode; saveState(); applyTheme(); renderSettingsBody(); render(); }
 function exportDataDemo() {
-  const json = JSON.stringify({ remainingCash: state.remainingCash, debts: state.debts, dailyRecords: state.dailyRecords }, null, 2);
+  const json = JSON.stringify({ remainingCash: getTotalCash(), cashAccounts: state.cashAccounts, cashSnapshots: state.cashSnapshots, debts: state.debts, dailyRecords: state.dailyRecords }, null, 2);
   navigator.clipboard?.writeText(json).catch(()=>{});
   const blob = new Blob([json], { type: 'application/json' });
   const a = document.createElement('a');
@@ -1714,12 +1816,19 @@ function exportDataDemo() {
   a.download = `qingzhang-backup-${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DAY}.json`;
   a.click();
   const el = document.getElementById('dataMsg');
-  if (el) el.textContent = `已下载并复制备份（${state.debts.length} 条负债，${state.dailyRecords.length} 条收支）。`;
+  if (el) el.textContent = `已下载并复制备份（${state.cashAccounts.length} 个现金账户，${state.debts.length} 条负债，${state.dailyRecords.length} 条收支）。`;
 }
 function importDataDemo() {
   const raw = prompt('粘贴之前导出的 JSON 备份内容：');
   if (!raw) return;
-  try { const obj = JSON.parse(raw); if (Array.isArray(obj.debts)) { state.debts = obj.debts; if (typeof obj.remainingCash === 'number') state.remainingCash = obj.remainingCash; if (Array.isArray(obj.dailyRecords)) state.dailyRecords = obj.dailyRecords; saveState(); render(); } } catch { alert('JSON 格式不正确'); }
+  try {
+    const obj = JSON.parse(raw);
+    if (Array.isArray(obj.cashAccounts) && obj.cashAccounts.length > 0) state.cashAccounts = obj.cashAccounts;
+    if (Array.isArray(obj.cashSnapshots)) state.cashSnapshots = obj.cashSnapshots;
+    if (Array.isArray(obj.debts)) state.debts = obj.debts;
+    if (Array.isArray(obj.dailyRecords)) state.dailyRecords = obj.dailyRecords;
+    syncCashTotal(); saveState(); render();
+  } catch { alert('JSON 格式不正确'); }
 }
 
 function openCalcModal() { renderCalcBody(); document.getElementById('calcSheet').classList.add('open'); }
@@ -1769,7 +1878,7 @@ function renderStatsTab() {
               <span class="moze-row-ico" style="background:${meta.color}">${meta.icon}</span>
               <div>
                 <div style="font-weight:600;font-size:13px">${r.category} ${r.isFixed ? '<span class="pill-btn amber-soft" style="padding:1px 6px;font-size:9.5px">固定</span>' : ''} <span style="font-size:11px;color:var(--text-3)">${r.date}</span></div>
-                <div style="font-size:11px;color:var(--text-3)">${r.note || '无备注'}</div>
+                <div style="font-size:11px;color:var(--text-3)">${getCashAccountName(r.accountId) ? getCashAccountName(r.accountId) + ' · ' : ''}${r.note || '无备注'}</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
@@ -1942,7 +2051,7 @@ function render() {
 let openSwipeWrap = null;
 function closeSwipeWrap(wrap) {
   if (!wrap) return;
-  const card = wrap.querySelector('.bento-card');
+  const card = wrap.querySelector('.bento-card, .cash-acct-card');
   const delBg = wrap.querySelector('.swipe-del-bg');
   wrap.classList.remove('swipe-open');
   if (card) card.style.transform = 'translate3d(0, 0, 0)';
@@ -1950,14 +2059,14 @@ function closeSwipeWrap(wrap) {
   if (openSwipeWrap === wrap) openSwipeWrap = null;
 }
 
-function bindSwipeCards() {
+function bindSwipeCards(rootEl = document) {
   openSwipeWrap = null;
-  const OPEN_X = -80; // 70px full-height glass rounded rect + 10px clean breathing gutter
 
-  document.querySelectorAll('.swipe-wrap').forEach(wrap => {
-    const card = wrap.querySelector('.bento-card');
+  rootEl.querySelectorAll('.swipe-wrap').forEach(wrap => {
+    const card = wrap.querySelector('.bento-card, .cash-acct-card');
     const delBg = wrap.querySelector('.swipe-del-bg');
     if (!card || !delBg) return;
+    const OPEN_X = wrap.classList.contains('swipe-compact') ? -74 : -80;
 
     let startX = 0, startY = 0, baseX = 0, lastX = 0, lastTime = 0, velocity = 0;
     let isDragging = false, lockedAxis = null, currentOffset = 0;
@@ -2060,8 +2169,153 @@ function shiftMonth(mode, delta) {
   else { state.stmtYear = y; state.stmtMonth = m; state.stmtSelectedDay = 1; }
   render();
 }
-function openCashModal() { document.getElementById('cashInput').value = state.remainingCash; document.getElementById('cashSheet').classList.add('open'); }
-function saveCash() { const v = parseFloat(document.getElementById('cashInput').value); if (!isNaN(v) && v >= 0) { state.remainingCash = v; saveState(); } closeModal('cashSheet'); render(); }
+function openCashModal(mode = 'list') {
+  state.cashSheetMode = mode;
+  renderCashSheetBody();
+  document.getElementById('cashSheet').classList.add('open');
+}
+
+function renderCashSheetBody() {
+  const body = document.getElementById('cashSheetBody');
+  if (!body) return;
+  const total = getTotalCash();
+  const wechatSum = state.cashAccounts.filter(a => a.iconKey === 'wechat').reduce((s, a) => s + (Number(a.balance) || 0), 0);
+  const alipaySum = state.cashAccounts.filter(a => a.iconKey === 'alipay').reduce((s, a) => s + (Number(a.balance) || 0), 0);
+  const bankSum = Math.max(0, total - wechatSum - alipaySum);
+  const pct = (v) => total > 0 ? Math.round((v / total) * 100) : 0;
+
+  const wallets = state.cashAccounts.filter(a => a.group === 'wallet');
+  const banks = state.cashAccounts.filter(a => a.group !== 'wallet');
+  const deltaSign = state.lastCashDelta >= 0 ? '+' : '';
+
+  const headerStats = `
+    <div class="form-section">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div>
+          <div style="font-size:11.5px;color:var(--text-2)">全部现金总余额</div>
+          <div class="hero-amount num" style="font-size:28px;margin-top:2px">${fmt(total)}</div>
+        </div>
+        <span class="pill-btn ${state.lastCashDelta >= 0 ? 'emerald-soft' : 'danger-soft'}">上次核对 ${deltaSign}${fmt(state.lastCashDelta)}</span>
+      </div>
+      <div class="dist-bar">
+        <div class="dist-seg" style="width:${pct(bankSum)}%;background:#DFA853"></div>
+        <div class="dist-seg" style="width:${pct(alipaySum)}%;background:#1677FF"></div>
+        <div class="dist-seg" style="width:${pct(wechatSum)}%;background:#2FB886"></div>
+      </div>
+      <div class="sub-grid-3" style="margin-top:6px">
+        <div class="sub-tile"><div class="sub-tile-lbl"><span class="dot" style="background:#DFA853"></span>银行卡 ${pct(bankSum)}%</div><div class="sub-tile-val num" style="font-size:12.5px">${fmt(bankSum)}</div></div>
+        <div class="sub-tile"><div class="sub-tile-lbl"><span class="dot" style="background:#1677FF"></span>支付宝 ${pct(alipaySum)}%</div><div class="sub-tile-val num" style="font-size:12.5px">${fmt(alipaySum)}</div></div>
+        <div class="sub-tile"><div class="sub-tile-lbl"><span class="dot" style="background:#2FB886"></span>微信 ${pct(wechatSum)}%</div><div class="sub-tile-val num" style="font-size:12.5px">${fmt(wechatSum)}</div></div>
+      </div>
+    </div>
+    <div class="seg-bar">
+      <button class="seg-btn ${state.cashSheetMode==='list'?'active':''}" onclick="state.cashSheetMode='list';renderCashSheetBody()">账户明细</button>
+      <button class="seg-btn ${state.cashSheetMode==='checkin'?'active':''}" onclick="state.cashSheetMode='checkin';renderCashSheetBody()">每日快速核对</button>
+      <button class="seg-btn ${state.cashSheetMode==='add'?'active':''}" onclick="state.cashSheetMode='add';renderCashSheetBody()">+ 新增账户</button>
+    </div>`;
+
+  if (state.cashSheetMode === 'checkin') {
+    body.innerHTML = headerStats + `
+      <div class="form-section">
+        <div class="form-sec-title"><span>填入今日各账户最新余额</span><span>自动重算总现金</span></div>
+        ${state.cashAccounts.map(a => `
+          <div class="form-row">
+            <label style="display:flex;align-items:center;gap:8px;min-width:0">
+              ${bankCircleIconHTML({ logoId: a.iconKey, inst: a.iconKey })}
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.name}</span>
+            </label>
+            <input id="chk_${a.id}" class="form-input num" style="width:128px" type="number" value="${a.balance}" />
+          </div>`).join('')}
+        <button class="cta-full" style="margin-top:12px;height:44px;font-size:14px" onclick="saveDailyCashCheckin()">保存今日核对余额</button>
+      </div>`;
+  } else if (state.cashSheetMode === 'add') {
+    const iconOptions = [
+      { id: 'wechat', label: '微信钱包' },
+      { id: 'alipay', label: '支付宝钱包' },
+      ...INSTITUTIONS.map(i => ({ id: i.id, label: i.name + '储蓄卡' })),
+      { id: 'icbc', label: '工商银行储蓄卡' },
+      { id: 'boc', label: '中国银行储蓄卡' },
+      { id: 'psbc', label: '邮储银行储蓄卡' },
+    ];
+    body.innerHTML = headerStats + `
+      <div class="form-section">
+        <div class="form-sec-title"><span>新增银行储蓄卡 / 电子钱包</span></div>
+        <div class="form-row">
+          <label>账户机构</label>
+          <select id="newCashIcon" class="form-input" style="text-align-last:right" onchange="const inp=document.getElementById('newCashName');if(inp)inp.value=this.options[this.selectedIndex].text">
+            ${iconOptions.map(o => `<option value="${o.id}">${o.label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-row"><label>账户名称</label><input id="newCashName" class="form-input" value="微信钱包" /></div>
+        <div class="form-row"><label>当前余额 (元)</label><input id="newCashBal" class="form-input num" type="number" placeholder="0" /></div>
+        <button class="cta-full" style="margin-top:10px;height:44px;font-size:14px" onclick="addCashAccount()">添加该账户</button>
+      </div>`;
+  } else {
+    const renderGroup = (title, items) => items.length === 0 ? '' : `
+      <div class="form-section">
+        <div class="form-sec-title"><span>${title}</span><span class="num">${fmt(items.reduce((s, a) => s + (Number(a.balance) || 0), 0))}</span></div>
+        ${items.map(a => `
+          <div class="swipe-wrap swipe-compact" data-swipe-id="${a.id}">
+            <div class="swipe-del-bg"><button class="swipe-del-btn" onclick="deleteCashAccount('${a.id}')">${ICO_TRASH}<span>删除</span></button></div>
+            <div class="cash-acct-card">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                ${bankCircleIconHTML({ logoId: a.iconKey, inst: a.iconKey })}
+                <span style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.name}</span>
+              </div>
+              <strong class="num" style="font-size:14.5px;flex-shrink:0">${fmt(a.balance)}</strong>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    body.innerHTML = headerStats
+      + `<div style="font-size:11px;color:var(--text-3);margin:-4px 4px 10px">左滑任意钱包或银行卡可删除</div>`
+      + renderGroup('电子钱包（微信 / 支付宝）', wallets)
+      + renderGroup('银行储蓄卡', banks);
+    bindSwipeCards(body);
+  }
+}
+
+function saveDailyCashCheckin() {
+  const prevTotal = getTotalCash();
+  state.cashAccounts.forEach(a => {
+    const el = document.getElementById('chk_' + a.id);
+    if (el) {
+      const v = parseFloat(el.value);
+      if (!isNaN(v) && v >= 0) a.balance = v;
+    }
+  });
+  const nextTotal = getTotalCash();
+  state.lastCashDelta = nextTotal - prevTotal;
+  state.lastCashCheckDate = `${CURRENT_MONTH}月${CURRENT_DAY}日`;
+  state.cashSnapshots.unshift({ date: state.lastCashCheckDate, total: nextTotal, delta: state.lastCashDelta });
+  state.cashSnapshots = state.cashSnapshots.slice(0, 30);
+  syncCashTotal();
+  saveState();
+  state.cashSheetMode = 'list';
+  renderCashSheetBody();
+  render();
+}
+
+function addCashAccount() {
+  const iconKey = document.getElementById('newCashIcon')?.value || 'cmb';
+  const name = (document.getElementById('newCashName')?.value || '').trim() || '新现金账户';
+  const balance = Math.max(0, parseFloat(document.getElementById('newCashBal')?.value) || 0);
+  const group = (iconKey === 'wechat' || iconKey === 'alipay') ? 'wallet' : 'bank';
+  state.cashAccounts.push({ id: 'acc_' + Date.now(), group, iconKey, name, balance });
+  syncCashTotal();
+  saveState();
+  state.cashSheetMode = 'list';
+  renderCashSheetBody();
+  render();
+}
+
+function deleteCashAccount(id) {
+  if (!confirm('确定移除该现金账户吗？')) return;
+  state.cashAccounts = state.cashAccounts.filter(a => a.id !== id);
+  syncCashTotal();
+  saveState();
+  renderCashSheetBody();
+  render();
+}
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 document.querySelectorAll('#bottomNav .nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
