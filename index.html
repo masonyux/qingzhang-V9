@@ -187,6 +187,98 @@
   .bank-circle-ico img {
     width: 100%; height: 100%; object-fit: cover; display: block;
   }
+  .bank-circle-ico.logo-white {
+    background: #FFFFFF !important;
+    padding: 4px;
+  }
+  .bank-circle-ico.logo-white img {
+    object-fit: contain;
+  }
+
+  /* Swipe-left to reveal Delete button */
+  .swipe-wrap {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .swipe-wrap .bento-card {
+    margin-bottom: 0;
+    position: relative;
+    z-index: 2;
+    touch-action: pan-y;
+    user-select: none;
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .swipe-wrap.swiping .bento-card {
+    transition: none;
+  }
+  .swipe-del-bg {
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 82px;
+    background: #8B1D24;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1;
+  }
+  .swipe-del-btn {
+    width: 100%; height: 100%; border: none; background: transparent;
+    color: #FFFFFF; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  }
+
+  /* Interactive Circular Image Cropper */
+  .crop-stage {
+    width: 220px; height: 220px;
+    margin: 6px auto 14px;
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #0B0B0D;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+  .crop-stage:active { cursor: grabbing; }
+  .crop-stage canvas { width: 220px; height: 220px; display: block; }
+  .crop-mask-ring {
+    position: absolute; inset: 0; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .crop-circle-hole {
+    width: 176px; height: 176px; border-radius: 50%;
+    box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.62);
+    border: 2px solid var(--amber);
+  }
+  .crop-zoom-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .crop-zoom-row input[type="range"] {
+    flex: 1; accent-color: var(--amber);
+  }
+  .local-logo-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    max-height: 186px;
+    overflow-y: auto;
+    padding: 4px 2px;
+    margin-top: 8px;
+  }
+  .local-logo-btn {
+    border: none; background: transparent; padding: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; color: var(--text-2); font-size: 9.5px; font-weight: 600;
+  }
+  .local-logo-btn .bank-circle-ico {
+    width: 40px; height: 40px;
+  }
+  .local-logo-btn.active .bank-circle-ico {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+  .local-logo-btn.active { color: var(--text-1); }
   .bank-icon-picker-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -582,8 +674,33 @@
       </div>
     </div>
   </div>
+
+  <!-- Circular Icon Cropper Modal (Drag + Zoom) -->
+  <div class="sheet-backdrop" id="cropSheet" style="z-index:70">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <strong>调整圆形图标</strong>
+        <button class="pill-btn amber-soft" onclick="closeModal('cropSheet')">取消</button>
+      </div>
+      <div class="sheet-body">
+        <div style="text-align:center;font-size:11.5px;color:var(--text-2);margin-bottom:6px">拖动图片调整位置，滑动下方调节缩放至圆圈内</div>
+        <div class="crop-stage" id="cropStage">
+          <canvas id="cropCanvas" width="440" height="440"></canvas>
+          <div class="crop-mask-ring"><div class="crop-circle-hole"></div></div>
+        </div>
+        <div class="crop-zoom-row">
+          <button class="cal-arrow" onclick="stepCropZoom(-0.15)">−</button>
+          <input id="cropZoomSlider" type="range" min="0.5" max="3.0" step="0.02" value="1" oninput="setCropZoom(+this.value)" />
+          <button class="cal-arrow" onclick="stepCropZoom(0.15)">+</button>
+          <button class="pill-btn amber-soft" onclick="resetCropTransform()">重置</button>
+        </div>
+        <button class="cta-full" onclick="confirmCropIcon()">确认裁剪并使用</button>
+      </div>
+    </div>
+  </div>
 </main>
 
+<script src="./bank-logos.js"></script>
 <script>
 const INSTITUTIONS = [
   { id: 'cmb', name: '招商银行', tag: '招行', color: '#A6525B', official: '#C8102E' },
@@ -698,32 +815,88 @@ const BANK_ICONS = [
 ];
 const bankIconMap = Object.fromEntries(BANK_ICONS.map(b => [b.id, b]));
 
+const localLogoList = Array.isArray(window.LOCAL_BANK_LOGOS) ? window.LOCAL_BANK_LOGOS : [];
+const localLogoMap = Object.fromEntries(localLogoList.map(l => [l.id, l]));
+
 function bankCircleIconHTML(card) {
   if (card && card.customIcon) {
     return `<span class="bank-circle-ico" style="background:#1a1a1c"><img src="${card.customIcon}" alt="" /></span>`;
+  }
+  const logoId = card && (card.logoId || card.inst);
+  if (logoId && localLogoMap[logoId]) {
+    return `<span class="bank-circle-ico logo-white" title="${localLogoMap[logoId].name}"><img src="${localLogoMap[logoId].src}" alt="${localLogoMap[logoId].tag}" /></span>`;
   }
   const instId = typeof card === 'string' ? card : (card.iconId || card.inst);
   const b = bankIconMap[instId] || BANK_ICONS[0];
   return `<span class="bank-circle-ico" style="background:${b.bg}" title="${b.name}">${b.svg}</span>`;
 }
-function compressIconFile(file, callback) {
+
+// Interactive Circular Cropper State
+const cropper = { img: null, scale: 1, baseScale: 1, x: 0, y: 0, dragging: false, lastX: 0, lastY: 0 };
+
+function openIconCropper(file) {
   const reader = new FileReader();
   reader.onload = (e) => {
     const img = new Image();
     img.onload = () => {
-      const size = 128;
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const side = Math.min(img.width, img.height);
-      const sx = (img.width - side) / 2;
-      const sy = (img.height - side) / 2;
-      canvas.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, size, size);
-      callback(canvas.toDataURL('image/png'));
+      cropper.img = img;
+      // Fit image comfortably into 352px (2x of 176px circle)
+      const minSide = Math.min(img.width, img.height);
+      cropper.baseScale = 352 / minSide;
+      cropper.scale = 1;
+      cropper.x = 0;
+      cropper.y = 0;
+      const slider = document.getElementById('cropZoomSlider');
+      if (slider) slider.value = '1';
+      document.getElementById('cropSheet').classList.add('open');
+      drawCropCanvas();
     };
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
+}
+
+function drawCropCanvas() {
+  const canvas = document.getElementById('cropCanvas');
+  if (!canvas || !cropper.img) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 440, 440);
+  ctx.fillStyle = '#0B0B0D';
+  ctx.fillRect(0, 0, 440, 440);
+  const s = cropper.baseScale * cropper.scale;
+  const w = cropper.img.width * s;
+  const h = cropper.img.height * s;
+  const dx = 220 - w / 2 + cropper.x * 2;
+  const dy = 220 - h / 2 + cropper.y * 2;
+  ctx.drawImage(cropper.img, dx, dy, w, h);
+}
+
+function setCropZoom(val) {
+  cropper.scale = Math.min(3.0, Math.max(0.5, val));
+  const slider = document.getElementById('cropZoomSlider');
+  if (slider) slider.value = String(cropper.scale);
+  drawCropCanvas();
+}
+function stepCropZoom(delta) { setCropZoom(cropper.scale + delta); }
+function resetCropTransform() { cropper.x = 0; cropper.y = 0; setCropZoom(1); }
+
+function confirmCropIcon() {
+  if (!cropper.img) return;
+  // Extract exact 352x352 centered circle area from 440x440 canvas -> 160x160 crisp PNG
+  const out = document.createElement('canvas');
+  out.width = 160;
+  out.height = 160;
+  const octx = out.getContext('2d');
+  octx.beginPath();
+  octx.arc(80, 80, 80, 0, Math.PI * 2);
+  octx.closePath();
+  octx.clip();
+  const srcCanvas = document.getElementById('cropCanvas');
+  octx.drawImage(srcCanvas, 44, 44, 352, 352, 0, 0, 160, 160);
+  state.addForm.customIcon = out.toDataURL('image/png');
+  state.addForm.logoId = '';
+  closeModal('cropSheet');
+  renderAddDebtBody();
 }
 
 function morandiPill(instId, full = false) {
@@ -1292,7 +1465,7 @@ function renderCreditCards() {
       </div>
     </div>
     <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin:0 4px 10px">
-      <span>按最近还款时间排列 · 点右上调色盘编辑与换底色</span><span>共 ${list.length} 张</span>
+      <span>按最近还款时间排列 · 左滑卡片可删除</span><span>共 ${list.length} 张</span>
     </div>
     ${list.map(d => {
       const inst = instMap[d.inst] || INSTITUTIONS[0];
@@ -1301,23 +1474,26 @@ function renderCreditCards() {
       const badgeText = d.paid ? '本月已还' : (days === 0 ? '今日到期' : (days === 1 ? '明日到期' : `${days}天后还`));
       const pct = Math.min(100, (d.remain / Math.max(1, d.granted)) * 100);
       return `
-        <div class="bento-card ${isColoredCardBg(d) ? 'colored-card' : ''}" style="padding:14px;${cardBgInlineStyle(d)}">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
-            <div style="display:flex;align-items:center;gap:9px;min-width:0">${bankCircleIconHTML(d)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-              <button class="palette-toggle-btn" title="编辑卡片与自定义底色" onclick="openEditDebtModal(${d.id})">${ICO_PALETTE}</button>
-              <span class="pill-btn ${d.paid ? 'repay-jade-done' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+        <div class="swipe-wrap" data-swipe-id="${d.id}">
+          <div class="swipe-del-bg"><button class="swipe-del-btn" onclick="deleteDebt(${d.id})"><span>删除</span></button></div>
+          <div class="bento-card ${isColoredCardBg(d) ? 'colored-card' : ''}" style="padding:14px;${cardBgInlineStyle(d)}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0">${bankCircleIconHTML(d)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                <button class="palette-toggle-btn" title="编辑卡片与自定义底色" onclick="openEditDebtModal(${d.id})">${ICO_PALETTE}</button>
+                <span class="pill-btn ${d.paid ? 'repay-jade-done' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+              </div>
             </div>
-          </div>
-          <div class="info-grid">
-            <div><div class="info-cell-lbl">信用总额度</div><div class="info-cell-val num">${fmt(d.granted)}</div></div>
-            <div><div class="info-cell-lbl">剩余可用额度</div><div class="info-cell-val num" style="color:var(--emerald-soft)">${fmt(avail)}</div></div>
-            <div style="text-align:right"><div class="info-cell-lbl">本期应还</div><div class="info-cell-val num" style="color:var(--amber)">${fmt(d.monthly)}</div></div>
-          </div>
-          <div class="progress-track"><div class="progress-fill" style="width:${Math.max(4, pct)}%;background:${inst.color}"></div></div>
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:11px;color:var(--text-3)">账单日 每月${d.stmtDay}日 · 还款日 每月${d.repayDay}日</span>
-            <button class="pill-btn ${d.paid ? 'repay-jade-done' : 'repay-jade'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
+            <div class="info-grid">
+              <div><div class="info-cell-lbl">信用总额度</div><div class="info-cell-val num">${fmt(d.granted)}</div></div>
+              <div><div class="info-cell-lbl">剩余可用额度</div><div class="info-cell-val num" style="color:var(--emerald-soft)">${fmt(avail)}</div></div>
+              <div style="text-align:right"><div class="info-cell-lbl">本期应还</div><div class="info-cell-val num" style="color:var(--amber)">${fmt(d.monthly)}</div></div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${Math.max(4, pct)}%;background:${inst.color}"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:11px;color:var(--text-3)">账单日 每月${d.stmtDay}日 · 还款日 每月${d.repayDay}日</span>
+              <button class="pill-btn ${d.paid ? 'repay-jade-done' : 'repay-jade'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
+            </div>
           </div>
         </div>`;
     }).join('')}
@@ -1343,7 +1519,7 @@ function renderLoans() {
       </div>
     </div>
     <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin:0 4px 10px">
-      <span>按最近还款时间排列 · 点右上调色盘编辑与换底色</span><span>共 ${list.length} 笔</span>
+      <span>按最近还款时间排列 · 左滑卡片可删除</span><span>共 ${list.length} 笔</span>
     </div>
     ${list.map(d => {
       const inst = instMap[d.inst] || INSTITUTIONS[0];
@@ -1355,54 +1531,60 @@ function renderLoans() {
         const remInterest = Math.max(0, Math.round(d.monthly * remP - remPrincipal));
         const pct = Math.min(100, ((d.paidP || 0) / Math.max(1, d.totalP || 12)) * 100);
         return `
-          <div class="bento-card ${isColoredCardBg(d) ? 'colored-card' : ''}" style="padding:14px;${cardBgInlineStyle(d)}">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
-              <div style="display:flex;align-items:center;gap:9px;min-width:0">${bankCircleIconHTML(d)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-                <button class="palette-toggle-btn" title="编辑卡片与自定义底色" onclick="openEditDebtModal(${d.id})">${ICO_PALETTE}</button>
-                <span class="pill-btn ${d.paid ? 'repay-jade-done' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+          <div class="swipe-wrap" data-swipe-id="${d.id}">
+            <div class="swipe-del-bg"><button class="swipe-del-btn" onclick="deleteDebt(${d.id})"><span>删除</span></button></div>
+            <div class="bento-card ${isColoredCardBg(d) ? 'colored-card' : ''}" style="padding:14px;${cardBgInlineStyle(d)}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+                <div style="display:flex;align-items:center;gap:9px;min-width:0">${bankCircleIconHTML(d)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                  <button class="palette-toggle-btn" title="编辑卡片与自定义底色" onclick="openEditDebtModal(${d.id})">${ICO_PALETTE}</button>
+                  <span class="pill-btn ${d.paid ? 'repay-jade-done' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+                </div>
               </div>
-            </div>
-            <div class="info-grid">
-              <div><div class="info-cell-lbl">每期应还</div><div class="info-cell-val num" style="font-size:15px;color:var(--amber)">${fmt(d.monthly)}</div></div>
-              <div><div class="info-cell-lbl">贷款总额</div><div class="info-cell-val num">${fmt(d.granted)}</div></div>
-              <div style="text-align:right"><div class="info-cell-lbl">年化利率</div><div class="info-cell-val num">${(d.rate || 0).toFixed(2)}%</div></div>
-            </div>
-            <div class="info-grid cols-2" style="margin-top:8px;padding-top:8px">
-              <div class="sub-tile" style="padding:8px 10px"><div class="info-cell-lbl">剩余待还本金</div><div class="info-cell-val num" style="font-size:14px">${fmt(remPrincipal)}</div></div>
-              <div class="sub-tile" style="padding:8px 10px"><div class="info-cell-lbl">剩余待还总利息</div><div class="info-cell-val num" style="font-size:14px;color:var(--danger)">${fmt(remInterest)}</div></div>
-            </div>
-            <div class="info-grid" style="margin-top:8px;padding-top:8px">
-              <div><div class="info-cell-lbl">总期数</div><div class="info-cell-val num">${d.totalP} 期</div></div>
-              <div><div class="info-cell-lbl">已还期数</div><div class="info-cell-val num" style="color:var(--emerald-soft)">${d.paidP} 期</div></div>
-              <div style="text-align:right"><div class="info-cell-lbl">剩余期数</div><div class="info-cell-val num">${remP} 期</div></div>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${Math.max(4, pct)}%;background:${inst.color}"></div></div>
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span style="font-size:11px;color:var(--text-3)">每月${d.repayDay}日还 · 放款 ${d.disburseDate || '—'}</span>
-              <button class="pill-btn ${d.paid ? 'repay-jade-done' : 'repay-jade'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
+              <div class="info-grid">
+                <div><div class="info-cell-lbl">每期应还</div><div class="info-cell-val num" style="font-size:15px;color:var(--amber)">${fmt(d.monthly)}</div></div>
+                <div><div class="info-cell-lbl">贷款总额</div><div class="info-cell-val num">${fmt(d.granted)}</div></div>
+                <div style="text-align:right"><div class="info-cell-lbl">年化利率</div><div class="info-cell-val num">${(d.rate || 0).toFixed(2)}%</div></div>
+              </div>
+              <div class="info-grid cols-2" style="margin-top:8px;padding-top:8px">
+                <div class="sub-tile" style="padding:8px 10px"><div class="info-cell-lbl">剩余待还本金</div><div class="info-cell-val num" style="font-size:14px">${fmt(remPrincipal)}</div></div>
+                <div class="sub-tile" style="padding:8px 10px"><div class="info-cell-lbl">剩余待还总利息</div><div class="info-cell-val num" style="font-size:14px;color:var(--danger)">${fmt(remInterest)}</div></div>
+              </div>
+              <div class="info-grid" style="margin-top:8px;padding-top:8px">
+                <div><div class="info-cell-lbl">总期数</div><div class="info-cell-val num">${d.totalP} 期</div></div>
+                <div><div class="info-cell-lbl">已还期数</div><div class="info-cell-val num" style="color:var(--emerald-soft)">${d.paidP} 期</div></div>
+                <div style="text-align:right"><div class="info-cell-lbl">剩余期数</div><div class="info-cell-val num">${remP} 期</div></div>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${Math.max(4, pct)}%;background:${inst.color}"></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:11px;color:var(--text-3)">每月${d.repayDay}日还 · 放款 ${d.disburseDate || '—'}</span>
+                <button class="pill-btn ${d.paid ? 'repay-jade-done' : 'repay-jade'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 已还' : '标为已还'}</button>
+              </div>
             </div>
           </div>`;
       } else {
         const matDays = daysUntilDateStr(d.maturityDate);
         return `
-          <div class="bento-card ${isColoredCardBg(d) ? 'colored-card' : ''}" style="padding:14px;${cardBgInlineStyle(d)}">
-            <div class="maturity-banner ${matDays <= 45 ? 'urgent' : ''}"><span style="display:inline-flex;align-items:center;gap:5px">${ICO_CLOCK}最后还款时间：${d.maturityDate || '未设置'}</span><span class="num">剩 ${matDays} 天还本</span></div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
-              <div style="display:flex;align-items:center;gap:9px;min-width:0">${bankCircleIconHTML(d)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-                <button class="palette-toggle-btn" title="编辑卡片与自定义底色" onclick="openEditDebtModal(${d.id})">${ICO_PALETTE}</button>
-                <span class="pill-btn ${d.paid ? 'repay-jade-done' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+          <div class="swipe-wrap" data-swipe-id="${d.id}">
+            <div class="swipe-del-bg"><button class="swipe-del-btn" onclick="deleteDebt(${d.id})"><span>删除</span></button></div>
+            <div class="bento-card ${isColoredCardBg(d) ? 'colored-card' : ''}" style="padding:14px;${cardBgInlineStyle(d)}">
+              <div class="maturity-banner ${matDays <= 45 ? 'urgent' : ''}"><span style="display:inline-flex;align-items:center;gap:5px">${ICO_CLOCK}最后还款时间：${d.maturityDate || '未设置'}</span><span class="num">剩 ${matDays} 天还本</span></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+                <div style="display:flex;align-items:center;gap:9px;min-width:0">${bankCircleIconHTML(d)}<span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</span></div>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                  <button class="palette-toggle-btn" title="编辑卡片与自定义底色" onclick="openEditDebtModal(${d.id})">${ICO_PALETTE}</button>
+                  <span class="pill-btn ${d.paid ? 'repay-jade-done' : (days <= 3 ? 'danger-soft' : 'amber-soft')}">${badgeText}</span>
+                </div>
               </div>
-            </div>
-            <div class="info-grid">
-              <div><div class="info-cell-lbl">每期利息应还</div><div class="info-cell-val num" style="font-size:15px;color:var(--amber)">${fmt(d.monthly)}</div></div>
-              <div><div class="info-cell-lbl">贷款总额</div><div class="info-cell-val num">${fmt(d.granted)}</div></div>
-              <div style="text-align:right"><div class="info-cell-lbl">年化利率</div><div class="info-cell-val num">${(d.rate || 0).toFixed(2)}%</div></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding-top:9px;border-top:1px solid var(--border)">
-              <span style="font-size:11px;color:var(--text-3)">每月付息日：每月 ${d.repayDay} 日</span>
-              <button class="pill-btn ${d.paid ? 'repay-jade-done' : 'repay-jade'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 本月已付息' : '标已付息'}</button>
+              <div class="info-grid">
+                <div><div class="info-cell-lbl">每期利息应还</div><div class="info-cell-val num" style="font-size:15px;color:var(--amber)">${fmt(d.monthly)}</div></div>
+                <div><div class="info-cell-lbl">贷款总额</div><div class="info-cell-val num">${fmt(d.granted)}</div></div>
+                <div style="text-align:right"><div class="info-cell-lbl">年化利率</div><div class="info-cell-val num">${(d.rate || 0).toFixed(2)}%</div></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding-top:9px;border-top:1px solid var(--border)">
+                <span style="font-size:11px;color:var(--text-3)">每月付息日：每月 ${d.repayDay} 日</span>
+                <button class="pill-btn ${d.paid ? 'repay-jade-done' : 'repay-jade'}" onclick="togglePaid(${d.id})">${d.paid ? '✓ 本月已付息' : '标已付息'}</button>
+              </div>
             </div>
           </div>`;
       }
@@ -1585,8 +1767,9 @@ function renderStatsTab() {
 
 function openAddDebtModal(mode) {
   state.editingDebtId = null;
+  state.iconSearchQuery = '';
   state.addForm = {
-    mode, inst: 'cmb', customIcon: '', bgTheme: 'bg_obsidian', customColor: '', customImage: '', title: '', rate: '3.6',
+    mode, inst: 'cmb', logoId: 'cmb', customIcon: '', bgTheme: 'bg_obsidian', customColor: '', customImage: '', title: '', rate: '3.6',
     granted: '', remain: '', monthly: '', totalP: '36', paidP: '0',
     repayDay: 15, stmtDay: 5, disburseDate: `${CURRENT_YEAR}-${String(CURRENT_MONTH).padStart(2,'0')}-${String(CURRENT_DAY).padStart(2,'0')}`,
     maturityDate: `${CURRENT_YEAR + 1}-${String(CURRENT_MONTH).padStart(2,'0')}-${String(CURRENT_DAY).padStart(2,'0')}`
@@ -1599,9 +1782,11 @@ function openEditDebtModal(id) {
   const item = state.debts.find(d => d.id === id);
   if (!item) return;
   state.editingDebtId = id;
+  state.iconSearchQuery = '';
   state.addForm = {
     mode: item.cat,
     inst: item.inst,
+    logoId: item.logoId || item.inst,
     customIcon: item.customIcon || '',
     bgTheme: item.bgTheme || '',
     customColor: item.customColor || '',
@@ -1625,10 +1810,8 @@ function openEditDebtModal(id) {
 function handleFormIconUpload(input) {
   const file = input.files && input.files[0];
   if (!file) return;
-  compressIconFile(file, (dataUrl) => {
-    state.addForm.customIcon = dataUrl;
-    renderAddDebtBody();
-  });
+  input.value = '';
+  openIconCropper(file);
 }
 function handleFormImageUpload(input) {
   const file = input.files && input.files[0];
@@ -1651,23 +1834,35 @@ function renderAddDebtBody() {
         ${INSTITUTIONS.map(i => `<option value="${i.id}" ${i.id===f.inst?'selected':''}>${i.name}（${i.tag}）</option>`).join('')}
       </select>
     </div>`;
+  const qLogo = (state.iconSearchQuery || '').trim().toLowerCase();
+  const filteredLogos = qLogo
+    ? localLogoList.filter(l => l.name.toLowerCase().includes(qLogo) || l.tag.toLowerCase().includes(qLogo) || l.id.includes(qLogo))
+    : localLogoList;
   const iconPickerHTML = `
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">
         <div style="display:flex;align-items:center;gap:10px">
-          ${bankCircleIconHTML({ customIcon: f.customIcon, inst: f.inst })}
+          ${bankCircleIconHTML({ customIcon: f.customIcon, logoId: f.logoId, inst: f.inst })}
           <div>
             <div style="font-size:12.5px;font-weight:600;color:var(--text-1)">自定义银行图标</div>
-            <div style="font-size:10.5px;color:var(--text-3)">上传图片自动裁剪为圆形徽章</div>
+            <div style="font-size:10.5px;color:var(--text-3)">点选内置官方 Logo 或上传拖拽裁剪</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px">
           <label class="color-pick-label" style="background:rgba(223,168,83,0.16);color:var(--amber)">
-            ${ICO_IMAGE}<span>${f.customIcon ? '更换图标' : '上传图标'}</span>
+            ${ICO_IMAGE}<span>${f.customIcon ? '重传裁剪' : '上传图标'}</span>
             <input type="file" accept="image/*" style="display:none" onchange="handleFormIconUpload(this)" />
           </label>
           ${f.customIcon ? `<button class="pill-btn danger-soft" style="padding:5px 8px;font-size:10.5px" onclick="state.addForm.customIcon='';renderAddDebtBody()">清除</button>` : ''}
         </div>
+      </div>
+      <input class="icon-search-input" placeholder="搜索内置银行 Logo（共 ${localLogoList.length} 家）..." value="${state.iconSearchQuery || ''}" oninput="state.iconSearchQuery=this.value;renderAddDebtBody()" />
+      <div class="local-logo-grid">
+        ${filteredLogos.map(l => `
+          <button class="local-logo-btn ${!f.customIcon && (f.logoId || f.inst) === l.id ? 'active' : ''}" onclick="state.addForm.logoId='${l.id}';state.addForm.customIcon='';renderAddDebtBody()">
+            <span class="bank-circle-ico logo-white"><img src="${l.src}" alt="${l.tag}" /></span>
+            <span>${l.tag}</span>
+          </button>`).join('')}
       </div>
     </div>`;
   const bgSwatches = `
@@ -1694,13 +1889,12 @@ function renderAddDebtBody() {
     <div class="form-section"><div class="form-sec-title"><span>${isCC ? '额度与账单' : '贷款信息'}</span></div>${!isCC ? `<div class="form-row"><label>贷款年化利率 (%)</label><input class="form-input num" type="number" step="0.1" value="${f.rate}" oninput="state.addForm.rate=this.value" /></div>` : ''}<div class="form-row"><label>${isCC ? '信用总额度 (元)' : '贷款总额 (元)'}</label><input class="form-input num" type="number" value="${f.granted}" placeholder="100000" oninput="state.addForm.granted=this.value" /></div><div class="form-row"><label>${isCC ? '当前已用/欠款 (元)' : (isInst ? '剩余待还本金 (元)' : '剩余总本息 (元)')}</label><input class="form-input num" type="number" value="${f.remain}" placeholder="50000" oninput="state.addForm.remain=this.value" /></div><div class="form-row"><label>${isCC ? '本期应还 (元)' : (isInst ? '每期应还 (元)' : '每期利息应还 (元)')}</label><input class="form-input num" type="number" value="${f.monthly}" placeholder="${isInst ? '3200' : '350'}" oninput="state.addForm.monthly=this.value" /></div></div>
     ${isInst ? `<div class="form-section"><div class="form-sec-title"><span>还款进度</span><span style="color:var(--amber)">自动计算剩余期数</span></div><div class="form-row"><label>总期数 (期)</label><input class="form-input num" type="number" value="${f.totalP}" oninput="state.addForm.totalP=this.value;renderAddDebtBody()" /></div><div class="form-row"><label>已还期数 (期)</label><input class="form-input num" type="number" value="${f.paidP}" oninput="state.addForm.paidP=this.value;renderAddDebtBody()" /></div><div class="form-row"><label>剩余期数</label><span class="num" style="font-weight:700;color:var(--amber)">${remP} 期</span></div></div>` : ''}
     <div class="form-section"><div class="form-sec-title"><span>每月还款日（点选日历）</span><span style="color:var(--amber)">每月 ${f.repayDay} 日</span></div>${dayPicker(f.repayDay, 'repayDay')}${isCC ? `<div class="form-sec-title" style="margin-top:12px"><span>每月账单日（点选日历）</span><span style="color:var(--amber)">每月 ${f.stmtDay} 日</span></div>${dayPicker(f.stmtDay, 'stmtDay')}` : ''}${isInst ? `<div class="form-row" style="margin-top:12px"><label>放款日期</label><input class="form-input num" type="date" value="${f.disburseDate}" oninput="state.addForm.disburseDate=this.value" /></div>` : ''}${!isCC && !isInst ? `<div class="form-row" style="margin-top:12px"><label>最后还款时间</label><input class="form-input num" type="date" value="${f.maturityDate}" oninput="state.addForm.maturityDate=this.value" /></div>` : ''}</div>
-    <button class="cta-full" onclick="saveNewDebt()">${state.editingDebtId ? '保存修改' : '保存这笔' + f.mode}</button>
-    ${state.editingDebtId ? `<button class="pill-btn danger-soft" style="width:100%;justify-content:center;height:42px;margin-top:10px;font-size:13px" onclick="const delId=state.editingDebtId;closeModal('addDebtSheet');deleteDebt(delId)">删除这条记录</button>` : ''}`;
+    <button class="cta-full" onclick="saveNewDebt()">${state.editingDebtId ? '保存修改' : '保存这笔' + f.mode}</button>`;
 }
 function saveNewDebt() {
   const f = state.addForm;
   const payload = {
-    inst: f.inst, customIcon: f.customIcon || '', bgTheme: f.bgTheme || '', customColor: f.customColor || '', customImage: f.customImage || '', title: f.title.trim() || (instMap[f.inst].tag + f.mode), cat: f.mode,
+    inst: f.inst, logoId: f.logoId || f.inst, customIcon: f.customIcon || '', bgTheme: f.bgTheme || '', customColor: f.customColor || '', customImage: f.customImage || '', title: f.title.trim() || (instMap[f.inst].tag + f.mode), cat: f.mode,
     granted: parseFloat(f.granted) || 0, remain: parseFloat(f.remain) || 0, monthly: parseFloat(f.monthly) || 0,
     rate: parseFloat(f.rate) || 0, totalP: parseInt(f.totalP) || 12, paidP: parseInt(f.paidP) || 0,
     repayDay: f.repayDay, stmtDay: f.mode === '信用卡' ? f.stmtDay : undefined,
@@ -1725,7 +1919,83 @@ function render() {
   else if (state.tab === 'loans') el.innerHTML = `<div class="tab-enter">${renderLoans()}</div>`;
   else el.innerHTML = `<div class="tab-enter">${renderStatsTab()}</div>`;
   document.querySelectorAll('#bottomNav .nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+  bindSwipeCards();
 }
+
+let openSwipeEl = null;
+function bindSwipeCards() {
+  openSwipeEl = null;
+  document.querySelectorAll('.swipe-wrap').forEach(wrap => {
+    const card = wrap.querySelector('.bento-card');
+    if (!card) return;
+    let startX = 0, startY = 0, currentX = 0, isDragging = false, lockedAxis = null;
+
+    const onStart = (x, y) => {
+      startX = x; startY = y; isDragging = true; lockedAxis = null;
+      const m = card.style.transform.match(/-?\d+/);
+      currentX = m ? parseInt(m[0], 10) : 0;
+      wrap.classList.add('swiping');
+    };
+    const onMove = (x, y, e) => {
+      if (!isDragging) return;
+      const dx = x - startX, dy = y - startY;
+      if (!lockedAxis && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+        lockedAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      }
+      if (lockedAxis !== 'x') return;
+      if (e && e.cancelable) e.preventDefault();
+      if (openSwipeEl && openSwipeEl !== card) {
+        openSwipeEl.style.transform = 'translateX(0px)';
+        openSwipeEl = null;
+      }
+      const nextX = Math.max(-82, Math.min(0, currentX + dx));
+      card.style.transform = `translateX(${nextX}px)`;
+    };
+    const onEnd = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      wrap.classList.remove('swiping');
+      const m = card.style.transform.match(/-?\d+/);
+      const finalX = m ? parseInt(m[0], 10) : 0;
+      if (finalX < -36) {
+        card.style.transform = 'translateX(-82px)';
+        openSwipeEl = card;
+      } else {
+        card.style.transform = 'translateX(0px)';
+        if (openSwipeEl === card) openSwipeEl = null;
+      }
+    };
+
+    card.addEventListener('touchstart', e => onStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    card.addEventListener('touchmove', e => onMove(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+    card.addEventListener('touchend', onEnd);
+    card.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.target.closest('button')) onStart(e.clientX, e.clientY); });
+    window.addEventListener('pointermove', e => { if (isDragging && e.pointerType === 'mouse') onMove(e.clientX, e.clientY, e); });
+    window.addEventListener('pointerup', e => { if (isDragging && e.pointerType === 'mouse') onEnd(); });
+  });
+}
+
+// Bind Crop Stage Dragging (Touch + Pointer)
+(function initCropStageEvents() {
+  const stage = document.getElementById('cropStage');
+  if (!stage) return;
+  const start = (x, y) => { cropper.dragging = true; cropper.lastX = x; cropper.lastY = y; };
+  const move = (x, y, e) => {
+    if (!cropper.dragging) return;
+    if (e && e.cancelable) e.preventDefault();
+    cropper.x += (x - cropper.lastX);
+    cropper.y += (y - cropper.lastY);
+    cropper.lastX = x; cropper.lastY = y;
+    drawCropCanvas();
+  };
+  const end = () => { cropper.dragging = false; };
+  stage.addEventListener('touchstart', e => start(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  stage.addEventListener('touchmove', e => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+  stage.addEventListener('touchend', end);
+  stage.addEventListener('pointerdown', e => start(e.clientX, e.clientY));
+  window.addEventListener('pointermove', e => { if (cropper.dragging) move(e.clientX, e.clientY, e); });
+  window.addEventListener('pointerup', end);
+})();
 function switchTab(t) { state.tab = t; state.openSwatchId = null; render(); document.getElementById('screenScroll').scrollTop = 0; }
 function setLoanSubTab(t) { state.loanSubTab = t; state.openSwatchId = null; render(); }
 function selectCalDay(mode, d) { if (mode === 'repay') state.repaySelectedDay = d; else state.stmtSelectedDay = d; render(); }

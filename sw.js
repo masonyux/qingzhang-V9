@@ -1,7 +1,8 @@
-const CACHE_NAME = 'qingzhang-pwa-v15';
+const CACHE_NAME = 'qingzhang-pwa-v16';
 const ASSETS = [
   './',
   './index.html',
+  './bank-logos.js',
   './manifest.json',
   './apple-touch-icon.png'
 ];
